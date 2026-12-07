@@ -1,0 +1,10 @@
+# Source library and scratch: never in the repo
+assets/
+_work/
+_originals/
+.DS_Store
+__pycache__/
+references/
+
+# Built output: GitHub Actions rebuilds it on every push
+site/
