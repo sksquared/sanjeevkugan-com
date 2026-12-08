@@ -5,7 +5,7 @@ Styling uses the site's own tokens (--line, --ink, --muted, --bg) with white car
 Sizing follows Sanjeev's one-team_approach / _challenge / _flow references: white cards, generous padding,
 small letterspaced labels, large line icons, equal boxes per row.
 
-  :::cards     one card per line:  icon:name | Label | Title | Body      (Label optional: use "-"; icons: folder calendar two scatter cap risk)
+  :::cards     one card per line:  icon:name | Label | Title | Body | img:file.jpg   (Label optional: use "-"; icons: folder calendar two scatter cap risk; img optional, sits at the card's foot)
   :::compare   one card per line:  Label | Title | tag, tag, tag          (a leading * darkens a card)
   :::flow      one step per line:  Title | note | body | caption          (body items split by ";":
                                     `x` chip, `!x` dark chip, `~x` faint chip, "#Label ~ note" starts a panel, "↓" arrow, other text = note)
@@ -48,6 +48,8 @@ def inline(s):
         else: out.append(re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", e(part)))
     return "".join(out)
 
+IMG = ""  # set by build.py per project: path prefix for card images
+
 def split(line): return [x.strip() for x in line.split(" | ")]
 
 def render(name, lines):
@@ -64,12 +66,13 @@ def cards(lines):
     # 2026-12-03: if any card in the row has a label, unlabelled cards keep an empty label line so titles align
     any_label = any((split(x)[1:] if split(x)[0].startswith("icon:") else split(x))[0] not in ("-", "") and len(split(x)) - split(x)[0].startswith("icon:") >= 3 for x in lines)
     for l in lines:
-        p = split(l); ic = ""
+        p = split(l); ic = ""; im = ""
         if p[0].startswith("icon:"): ic = icon(p.pop(0)[5:])
+        if p and p[-1].startswith("img:"): f = p.pop()[4:].strip(); im = f'<img class="c-img" src="{e(IMG + f)}" alt="" loading="lazy">'
         if len(p) >= 3: label, title, body = p[:3]
         else: label, (title, body) = "-", (p + ["", ""])[:2]
         lab = f'<span class="c-label">{e(label)}</span>' if label and label != "-" else ('<span class="c-label" aria-hidden="true">&nbsp;</span>' if any_label else "")
-        out += f'<div class="c-card">{ic}{lab}<h4>{inline(title)}</h4><p>{inline(body)}</p></div>'
+        out += f'<div class="c-card{" has-img" if im else ""}">{ic}{lab}<h4>{inline(title)}</h4><p>{inline(body)}</p>{im}</div>'
     return f'<div class="c-row" style="--n:{len(lines)}">{out}</div>' + groups
 
 def compare(lines):
@@ -199,6 +202,7 @@ CSS = r"""
 .c .c-sub{display:block;color:var(--muted);font-style:italic;margin-top:2px}
 .c .c-ic{width:48px;height:48px;display:block;margin:-4px 0 22px -4px;color:var(--ink);opacity:.8}
 .c .c-card.is-dark .c-ic{color:var(--bg)}
+.c .c-card.has-img{display:flex;flex-direction:column}.c .c-card .c-img{display:block;width:100%;height:auto;margin-top:auto;padding-top:20px;box-sizing:content-box;max-width:100%}
 .c-row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--c-gap)}
 .c-chain{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:44px;row-gap:var(--c-gap)}
 .c-chain>.c-card{position:relative}

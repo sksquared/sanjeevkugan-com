@@ -17,6 +17,8 @@ Our leadership wanted a film that made current students proud to be at TMU and f
 The question: how do you show a campus that isn't bound to a few blocks of Yonge Street when you can't get your students in the same place on the same day?
 
 ## Approach
+image: 01.jpg | 02.jpg :: Stills from the film
+image: 03.jpg | wc_matchcut.mp4
 The obvious plan was the one we started with: three students moving through the city, their paths converging on campus for one shared shot. Schedules made that impossible.
 
 I tried to keep the thread with an edit trick, cutting together students waving to each other from shoots on different days. In the cut it felt too on the nose and stretched the runtime, so I took it out. Instead, each student holds their own part of the city, and the voiceover does the converging: *"It's the city. TMU is the city. We are the city."*
@@ -24,6 +26,7 @@ I tried to keep the thread with an edit trick, cutting together students waving 
 I graded it warm, with a vintage film look, so the city reads as cinematic and closer to how students see Toronto.
 
 ## Process
+image: wc_planning.jpg :: The film plan: locations in three neighbourhood clusters, talent and the scene-by-scene plan, and the call sheet for day 3 of 3
 ### Pre-production
 Caroline built the skeleton of the storyboard: 12 frames, each mapped to a line of Michelle's voiceover. I developed it into a shot-by-shot plan and a film plan that grouped every exterior into three neighbourhood clusters, each shot in one 7–10 am window, with interiors in the afternoons. Tools: Miro.
 
@@ -31,6 +34,7 @@ Caroline built the skeleton of the storyboard: 12 frames, each mapped to a line 
 I directed and shot it on one lens. With no scouting, we shot to the shot list and fit in extra ideas whenever a moment opened up: transit, Church Street, the Chrysalis Theatre stage, the CUI Urban Water Lab, the library. When our basketball talent fell through, assistant coach Moustapha Youssouf helped me cast Kevin Toth, the team's star player. That gave the film its climax: a match cut from Kevin on camera to his winning shot in last year's championship. Tools: Sony a7 IV, Sony FE 24–70mm f/2.8 GM II.
 
 ### Post-production
+image: 05.jpg | 06.jpg :: Graded warm, with a vintage film look
 I edited, graded and mixed it, with the edit following the voiceover and music picked from a three-track shortlist. When we were asked to change the audio, we kept the sound design, because it was built around the script and the voiceover. Caroline and I then co-led two :30 cutdowns for Open House. Tools: DaVinci Resolve.
 
 

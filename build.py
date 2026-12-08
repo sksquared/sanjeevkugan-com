@@ -300,12 +300,13 @@ a:hover{color:var(--accent)}
 .aboutwrap .credit{margin:8px 0 0;color:var(--muted)}
 .aboutwrap .lead,.aboutwrap h3,.aboutwrap .recog,.aboutwrap .clients{max-width:720px}
 .clients{list-style:none;margin:0;padding:0;column-count:3;column-gap:24px;font-size:15px;line-height:1.65;color:var(--ink)}
-@media(max-width:1100px){.aboutwrap{grid-template-columns:1fr}.aboutwrap .photo{min-height:0}.aboutwrap .photo .ph{flex:none;aspect-ratio:4/5}}
-/* 2026-12-08: About photo keeps a 4:5 shape. Desktop: its column never drops below 300px (was squeezed to a ~220px strip at 1101-1300px). Tablet: capped at 480px wide instead of filling the column. Phones unchanged. */
-@media(min-width:1101px){.aboutwrap{grid-template-columns:minmax(0,720px) clamp(300px,30vw,480px)}.aboutwrap .photo{min-height:0;align-self:start}.aboutwrap .photo .ph{flex:none;aspect-ratio:4/5}}
-@media(min-width:641px) and (max-width:1100px){.aboutwrap .photo{width:100%;max-width:480px}}
-@media(max-width:1100px){.aboutwrap .abouttxt>.open{order:-1;margin:0 0 16px}.info .aboutwrap .lead{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}}
-@media(max-width:1100px){.aboutwrap{gap:0}.abouttxt{display:contents}.aboutwrap .photo{order:1;margin:24px 0 4px}.abouttxt>*:not(.para){order:2}}
+@media(max-width:899px){.aboutwrap{grid-template-columns:1fr}.aboutwrap .photo{min-height:0}.aboutwrap .photo .ph{flex:none;aspect-ratio:4/5}}
+/* 2026-12-08: About photo keeps a 4:5 shape. Side by side from 900px (was 1100px), photo column clamp(240px,28vw,480px). Below 900px it stacks under the paragraph, capped at 400px wide instead of filling the column. Phones unchanged. */
+@media(min-width:900px){.aboutwrap{grid-template-columns:minmax(0,720px) clamp(240px,28vw,480px)}.aboutwrap .photo{min-height:0;align-self:start}.aboutwrap .photo .ph{flex:none;aspect-ratio:4/5}}
+@media(min-width:641px) and (max-width:899px){.aboutwrap .photo{width:100%;max-width:400px}}
+@media(min-width:900px) and (max-width:1199px){.info .aboutwrap .lead{grid-template-columns:1fr;gap:16px}} /* three lead columns were ~130px wide beside the photo */
+@media(max-width:899px){.aboutwrap .abouttxt>.open{order:-1;margin:0 0 16px}.info .aboutwrap .lead{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}}
+@media(max-width:899px){.aboutwrap{gap:0}.abouttxt{display:contents}.aboutwrap .photo{order:1;margin:24px 0 4px}.abouttxt>*:not(.para){order:2}}
 .exp li:first-child{border-top:0;padding-top:0}
 @media(max-width:900px){.clients{column-count:2}}
 .info .para{color:var(--ink)}
@@ -401,6 +402,7 @@ footer{margin-top:40px;color:var(--muted);display:flex;justify-content:space-bet
 .shorts .vid{width:auto}
 @media(max-width:640px){.shorts{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:640px){.shorts{width:100%}}
+@media(max-width:640px){.shorts.one{grid-template-columns:minmax(0,1fr)!important}} /* 2026-12-08: a single vertical video fills the width on phones (was forced into half of a 2-col grid) */
 .sec{width:min(70vw,1100px);display:grid;grid-template-columns:180px minmax(0,1fr);gap:4px 24px}
 .sec h2{font:inherit;color:var(--muted);margin:0}
 .sec .body{max-width:62ch}.sec p{margin:0 0 12px}.sec p:last-child{margin-bottom:0}.sec ul{margin:0 0 12px;padding-left:18px}.sec li{margin-bottom:4px}.sec h3{font:inherit;font-weight:500;margin:16px 0 4px}.sec h3:first-child{margin-top:0}.sec em{font-style:italic}
@@ -423,7 +425,7 @@ footer{margin-top:40px;color:var(--muted);display:flex;justify-content:space-bet
 .stats.strip{width:min(70vw,1100px);flex-direction:row;padding-left:0;gap:var(--gut)}.stats.strip>div{flex:1 1 0;padding-bottom:0}
 @media(max-width:640px){.pstat{width:100%;grid-template-columns:1fr}.stats{grid-row:3;margin-top:16px}.stats{padding-left:0}.pcap{grid-row:2}.stats.strip{width:100%;flex-direction:column;gap:0}.stats.strip>div{padding-bottom:20px}}
 .sec.two .body{max-width:none;column-count:2;column-gap:40px}
-.sec.two .body>*{break-inside:avoid}
+.sec.two .body>*{break-inside:avoid}.sec.two .body:has(>.cols){column-count:1}.sec.two .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.sec.two .grp{padding-bottom:20px}.sec.two .cols>div>.grp:last-child{padding-bottom:0}@media(max-width:900px){.sec.two .cols{display:flex;flex-direction:column}.sec.two .cols>div{display:contents}.sec.two .cols>div>.grp:last-child{padding-bottom:20px}}
 .sec.two .body h3:first-child,.sec .body h3:first-child{margin-top:0}
 @media(max-width:900px){.sec.two .body{column-count:1}}
 @media(max-width:640px){.stack .pic{width:100%}}
@@ -448,7 +450,7 @@ JS = r"""
   var root=document.documentElement,KEY='sk-theme';
   function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
   function set(v){try{localStorage.setItem(KEY,v)}catch(e){}}
-  var saved=get(), dark=saved?saved==='dark':(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  var saved=get(), dark=saved==='dark';  /* 2026-12-08: light by default; dark only if the visitor picked it with the toggle */
   root.setAttribute('data-theme',dark?'dark':'light');
   document.addEventListener('DOMContentLoaded',function(){
     var t=document.querySelector('.theme');
@@ -520,6 +522,19 @@ JS = r"""
 DOTS = [(149,29),(234.2,64.3),(269.5,149.5),(234.2,234.7),(149,270),(63.8,234.7),(28.5,149.5),(63.8,64.3)]
 MARK = '<svg class="mark" width="36" height="36" viewBox="0 0 300 300" aria-hidden="true"><g fill="currentColor">' + "".join(f'<circle cx="{x}" cy="{y}" r="19.5"/>' for x, y in DOTS) + "</g></svg>"
 SUN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+
+def grp(h):
+    """2026-12-08: two-column sections with ### subheadings. Each subheading + its text is one group; groups stay in
+    reading order and split once into two fixed columns (balanced by word count), so the layout is the same at
+    every width. On narrow screens the columns dissolve and groups show in their original order."""
+    if "<h3" not in h: return h
+    parts = [x for x in re.split(r"(?=<h3)", h) if x.strip()]
+    lead = "" if parts[0].startswith("<h3") else parts.pop(0)
+    words = [len(re.sub(r"<[^>]+>", " ", x).split()) for x in parts]
+    # chronological: groups stay in order; split once, where the longer column is shortest (ties go left)
+    k = min(range(1, len(parts) + 1) if len(parts) > 1 else [1], key=lambda k: (max(sum(words[:k]), sum(words[k:])), -k))
+    cols = [[f'<div class="grp">{x}</div>' for x in parts[:k]], [f'<div class="grp">{x}</div>' for x in parts[k:]]]
+    return lead + '<div class="cols">' + "".join(f"<div>{''.join(c)}</div>" for c in cols) + "</div>"
 
 def mdlinks(t):
     """2026-12-08: [text](url) in the About paragraph becomes an outbound link; everything else is escaped."""
@@ -645,6 +660,7 @@ open(os.path.join(OUT, "assets", "app.js"), "w").write(JS)
 
 # ---- project pages
 for i, w in enumerate(works):
+    components.IMG = f"../../img/{w['slug']}/"  # 2026-12-08: card images (":::cards ... | img:file.jpg")
     nxt = works[(i + 1) % len(works)]
     vids, secs, _order = w["content"]
     pics = w["images"] if w["images"] else ([] if vids else [w["cover"]])
@@ -677,10 +693,10 @@ for i, w in enumerate(works):
             return '<div class="vpair">' + "".join(f'<div style="flex:{_ar(v):.4f} 1 0">{vid(v)}</div>' for v in (wide[0], short[0])) + '</div>'
         out = "".join(vid(v) for v in wide)
         if len(short) == 1 and short[0][0] in FULL_VIDS:  # "~full": fill the column width
-            out += '<div class="shorts" style="grid-template-columns:minmax(0,1fr)">' + vid(short[0]) + "</div>"
+            out += '<div class="shorts one" style="grid-template-columns:minmax(0,1fr)">' + vid(short[0]) + "</div>"
         elif len(short) == 1:  # one vertical video: cap its height to the screen
             g = w["geo"].get(short[0][0]); ar = ((g[4]-g[2]) / (g[5]-g[3])) if g else 9/16
-            out += f'<div class="shorts" style="grid-template-columns:minmax(0,calc(85vh * {ar:.4f}));justify-content:center">' + vid(short[0]) + "</div>"
+            out += f'<div class="shorts one" style="grid-template-columns:minmax(0,calc(85vh * {ar:.4f}));justify-content:center">' + vid(short[0]) + "</div>"
         elif short and len({round(_ar(v), 3) for v in short}) > 1:
             out += '<div class="vpair">' + "".join(f'<div style="flex:{_ar(v):.4f} 1 0">{vid(v)}</div>' for v in short) + '</div>'
         elif short: out += f'<div class="shorts" style="grid-template-columns:repeat({min(len(short),4)},minmax(0,1fr))">' + "".join(vid(v) for v in short) + "</div>"
@@ -754,8 +770,8 @@ for i, w in enumerate(works):
             blocks += '</div>'
             nwords = len(re.sub(r"<[^>]+>", " ", rest_html).split())
             if textfirst:
-                if rest_html.strip(): blocks += f'<section class="sec rest{" two" if nwords > 70 else ""}"><h2></h2><div class="body">{rest_html}</div></section>'
-            elif x[0] or x[1].strip(): blocks += f'<section class="sec{" two" if nwords > 70 else ""}"><h2>{e(x[0])}</h2><div class="body">{x[1]}</div></section>'
+                if rest_html.strip(): blocks += f'<section class="sec rest{" two" if nwords > 70 else ""}"><h2></h2><div class="body">{grp(rest_html) if nwords > 70 else rest_html}</div></section>'
+            elif x[0] or x[1].strip(): blocks += f'<section class="sec{" two" if nwords > 70 else ""}"><h2>{e(x[0])}</h2><div class="body">{grp(x[1]) if nwords > 70 else x[1]}</div></section>'
         else:
             blocks += f'<section class="sec"><h2>{e(x[0])}</h2><div class="body">{x[1]}</div></section>'
         si += 1
