@@ -301,6 +301,9 @@ a:hover{color:var(--accent)}
 .aboutwrap .lead,.aboutwrap h3,.aboutwrap .recog,.aboutwrap .clients{max-width:720px}
 .clients{list-style:none;margin:0;padding:0;column-count:3;column-gap:24px;font-size:15px;line-height:1.65;color:var(--ink)}
 @media(max-width:1100px){.aboutwrap{grid-template-columns:1fr}.aboutwrap .photo{min-height:0}.aboutwrap .photo .ph{flex:none;aspect-ratio:4/5}}
+/* 2026-12-08: About photo keeps a 4:5 shape. Desktop: its column never drops below 300px (was squeezed to a ~220px strip at 1101-1300px). Tablet: capped at 480px wide instead of filling the column. Phones unchanged. */
+@media(min-width:1101px){.aboutwrap{grid-template-columns:minmax(0,720px) clamp(300px,30vw,480px)}.aboutwrap .photo{min-height:0;align-self:start}.aboutwrap .photo .ph{flex:none;aspect-ratio:4/5}}
+@media(min-width:641px) and (max-width:1100px){.aboutwrap .photo{width:100%;max-width:480px}}
 @media(max-width:1100px){.aboutwrap .abouttxt>.open{order:-1;margin:0 0 16px}.info .aboutwrap .lead{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}}
 @media(max-width:1100px){.aboutwrap{gap:0}.abouttxt{display:contents}.aboutwrap .photo{order:1;margin:24px 0 4px}.abouttxt>*:not(.para){order:2}}
 .exp li:first-child{border-top:0;padding-top:0}
