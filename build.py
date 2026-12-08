@@ -1,5 +1,6 @@
-import re
 #!/usr/bin/env python3
+import math
+import re
 """Builds the static site into ./site from works.csv + web/<slug>/.
 Run:  python3 build.py   then open site/index.html in a browser.
 Source images in assets/ are never touched."""
@@ -14,13 +15,13 @@ WEB = os.path.join(ROOT, "web")
 SITE = {
     "name": "Sanjeev Kugan",
     "making": "Creative direction, brand systems and storytelling.",
-    "intro": "I direct campaigns and build creative systems in marketing at **Toronto Metropolitan University**, while running **sksquared inc.** and advising **Recess Community**.",
-    "about": "I take a problem all the way to finished work: audience insight, concept, art direction, production and the thing that ships. In marketing at Toronto Metropolitan University I direct student content creators each term and built the systems our content team runs on. Alongside that, I've made work as sksquared since 2010, and incorporated it as a studio in 2015: brand, web and campaign work for clients from Google to industrial engineering firms.",
+    "intro": "I direct campaigns and build creative systems at my studio **sksquared inc.** and in marketing at **Toronto Metropolitan University**, while building **Recess Community**.",
+    "about": "I run [sksquared](https://sksquared.ca), the studio I started in 2010 and incorporated in 2018, and I direct campaigns in marketing at [Toronto Metropolitan University](https://www.tmu.ca). At TMU I directed, shot and cut We are the city, the film that opened the fall 2026 admissions cycle: 28.6K Instagram views in its first 20 days, 88% of them from people who didn't follow us. On client work, an engineering firm asked for a website facelift; I made the case for one brand across its UK and US businesses instead, and took it to a full Figma build. Clients range from Google to industrial engineering firms. Since 2019 I've also co-organized [Recess Community](https://www.instagram.com/recess.community/), a Toronto artist collective that runs workshops, pop-ups and an annual market.",
     "lead": [("I make the call", "When a plan breaks, I find the better idea inside the constraint. On a campaign film, I rebuilt the story when the cast couldn't be filmed together."),
              ("I direct other creatives", "I hire, brief, onboard and review student content creators each term, and I lead the design portion of client meetings on studio work."),
              ("I build the system under the work", "Shared drives, naming rules, booking flows and project frameworks, so a small team can run work at scale without burning out.")],
     "based": "Toronto",
-    "now": "Marketing at Toronto Metropolitan University · sksquared inc. · Recess Community",
+    "now": "sksquared inc. · Marketing at Toronto Metropolitan University · Recess Community",
     "since": "2010",
     # "email" removed 2026-12-08: Sanjeev doesn't want it public. Contact is LinkedIn + Instagram.
     "linkedin": "https://www.linkedin.com/in/sanjeevkugan/",
@@ -28,18 +29,20 @@ SITE = {
     "clients": ["Google", "Cadillac", "Canon", "LG", "Levi's", "jack.org", "JAYU", "Juno College", "ALAS"],
     "photo": "about_sanjeev_v2.jpg",
     "photo_credit": ("Emmanuel Adarkwah", "https://www.instagram.com/mannydark/"),
-    # Experience: titles and dates from LinkedIn (2026-11-23). Current roles first, then by date.
+    # Experience: titles and dates from LinkedIn (2026-11-23). Current roles first (sksquared leads, 2026-12-08), then by date.
     "experience": [
+        ("Founder + Creative Director (Brand & Digital Studio)", "sksquared inc.", "2010–now"),
         ("Digital Content Developer, Student Communications", "TMU", "2022–now"),
         ("Creative Producer + Community Strategy", "Recess Community", "2019–now"),
-        ("Founder + Creative Director (Brand & Digital Studio)", "sksquared inc.", "2015–now"),
         ("Digital Content Developer, Office of the Registrar", "TMU (then Ryerson)", "2015–2022"),
         ("Front-End Web Designer, Undergraduate Admissions and Recruitment", "TMU (then Ryerson)", "2013–2014"),
-        ("Freelance Designer", "sksquared, freelance", "2010–2014"),
+        ("Creative Director", "Review Raja", "2012–2014"),
         ("Product Designer (UX/UI)", "unBrokr", "2011–2012"),
     ],
+    # Education (LinkedIn PDF, 2026-12-08)
+    "education": [("Certificate, User Experience Design", "BrainStation", "2019"), ("Bachelor of Commerce, Business Technology Management", "Toronto Metropolitan University", "2015"), ("Diploma, Computer Systems and Networks Technology (Co-op)", "Centennial College", "2008")],
     "status": "Open to creative lead roles in Toronto.",
-    "recognition": ["2025 · Circle of Excellence Gold (Video)", "2017 · 150 Stories", "2015 · SSHRC Top 25", ("2014 · blogTO, 15 urban explorers from Toronto to follow on Instagram", "https://www.blogto.com/city/2014/08/15_urban_explorers_from_toronto_to_follow_on_instagram/"), ("2014 · TamilCulture, Meet a Tamil urban explorer", "https://tamilculture.com/meet-a-tamil-urban-explorer"), "2011 · Slaight Business Plan Competition, $25K"],
+    "recognition": [("2025 · Circle of Excellence Gold (Video)", "https://www.case.org/awards/circle-excellence/2025/estellas-tmu-breakthrough"), ("2017 · 150 Stories", "https://arts.lgontario.ca/canada150/"), ("2015 · SSHRC Top 25", "https://www.youtube.com/watch?v=6nmKfiIToi8&list=PLww1dvjSoO4OUlyHJtogMTDsOCi-G4iq-&index=25"), ("2014 · blogTO, 15 urban explorers from Toronto to follow on Instagram", "https://www.blogto.com/city/2014/08/15_urban_explorers_from_toronto_to_follow_on_instagram/"), ("2014 · TamilCulture, Meet a Tamil urban explorer", "https://tamilculture.com/meet-a-tamil-urban-explorer"), "2011 · Slaight Business Plan Competition, $25K"],
 }
 # Display name of the client in captions (works.csv keeps the org of record)
 CLIENT = {"red": "RE&D", "method-mortgages": "Method Mortgages", "google": "Google",
@@ -191,7 +194,7 @@ for r in rows:
     works.append(dict(slug=slug, title=clean(r["title"]), year=clean(r["year"]).replace("-", "–"),
         client=CLIENT.get(slug, clean(r["client_org"])), category=CATEGORY_MAP.get(r["category"], r["category"]),
         tags=clean(r.get("tags", "")), role_detail=clean(r.get("role_detail", "")),
-        deliverables=clean(r.get("deliverables", "")), timeline=clean(r.get("timeline", "")), credits=(r.get("credits") or "").strip(), role=clean(r["my_role"]), blurb=clean(r["blurb"]),
+        deliverables=clean(r.get("deliverables", "")), timeline=clean(r.get("timeline", "")), credits=(r.get("credits") or "").strip(), tools=clean(r.get("tools", "")), role=clean(r["my_role"]), blurb=clean(r["blurb"]),
         metric=clean(r["metric_public"]), proof=proof_url(r["proof_link"].split(";;")[0].split(" | ")[0]), proof_dt=(r["proof_link"].split(";;")[0].split(" | ")[1].strip() if " | " in r["proof_link"].split(";;")[0] else "Links"), proof_dd=(r["proof_link"].split(";;")[0].split(" | ")[2].strip() if r["proof_link"].split(";;")[0].count(" | ") >= 2 else ""),
         proof_more=[(proof_url(x.split(" | ")[0]), (x.split(" | ")[1].strip() if " | " in x else "")) for x in r["proof_link"].split(";;")[1:] if x.strip()],
         cover="00_cover.jpg", images=imgs, loop=os.path.exists(os.path.join(d, "loop.mp4")),
@@ -203,10 +206,14 @@ def end_month(w):  # tiebreak within a year: the last month named in the timelin
 works.sort(key=lambda w: (-year_key(w["year"])[0], -year_key(w["year"])[1], -end_month(w), w["title"]))
 
 # ---- copy images
-try:
-    if os.path.isdir(OUT): shutil.rmtree(OUT)
-except PermissionError:
-    pass  # some sandboxes can't delete; files are overwritten instead
+# empty site/ but keep the folder itself, so a running preview server (cd site && python3 -m http.server) keeps serving the fresh build
+if os.path.isdir(OUT):
+    for _n in os.listdir(OUT):
+        _p = os.path.join(OUT, _n)
+        try:
+            shutil.rmtree(_p) if os.path.isdir(_p) and not os.path.islink(_p) else os.remove(_p)
+        except OSError:
+            pass  # some sandboxes can't delete; files are overwritten instead
 for w in works:
     dst = os.path.join(OUT, "img", w["slug"]); os.makedirs(dst, exist_ok=True)
     w["geo"] = {}
@@ -239,7 +246,7 @@ CSS = r"""
 /* metric overrides centre the text on the line */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 13px/1.6 var(--mono);letter-spacing:var(--ls)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--mono);letter-spacing:var(--ls)}
 button,input{letter-spacing:inherit}
 a{color:inherit;text-underline-offset:3px}
 a:hover{color:var(--accent)}
@@ -252,7 +259,7 @@ a:hover{color:var(--accent)}
 .theme{background:none;border:0;color:var(--ink);padding:10px;cursor:pointer;border-radius:6px;line-height:0}
 .theme:hover{color:var(--accent)}
 .hbar{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.brand{display:inline-flex;align-items:center;gap:14px;text-decoration:none;font-weight:500;font-size:13px;white-space:nowrap;color:var(--accent)}
+.brand{display:inline-flex;align-items:center;gap:14px;text-decoration:none;font-weight:500;font-size:15px;white-space:nowrap;color:var(--accent)}
 .brand:hover{color:var(--accent)}
 .brand .mark{flex:none;width:30px;height:30px;animation:spin 1.4s cubic-bezier(.2,.7,.2,1) both}
 .brand>span{animation:namein 1.1s ease-out .35s both}
@@ -261,9 +268,9 @@ a:hover{color:var(--accent)}
 @keyframes spin{from{transform:rotate(-180deg)}to{transform:rotate(0)}}
 @keyframes spin2{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.brand .mark,.brand:hover .mark,.brand>span{animation:none}}
-.nav{display:flex;align-items:center;gap:28px;font-size:13px}.nav a{text-decoration:none}
+.nav{display:flex;align-items:center;gap:28px;font-size:15px}.nav a{text-decoration:none}
 .hero{margin-top:clamp(72px,13.5vw,164px);max-width:290px}
-.hero p{font-size:13px;line-height:1.35;font-weight:400;color:var(--ink);margin:0}
+.hero p{font-size:15px;line-height:1.35;font-weight:400;color:var(--ink);margin:0}
 .hero .sub{margin-bottom:18px;color:var(--muted)}
 .picset{display:grid;gap:var(--gut);width:min(70vw,1100px)}@media(max-width:640px){.picset{width:100%}}
 .vpair{display:flex;gap:var(--gut);align-items:flex-start;width:min(70vw,1100px);margin:0 auto}.vpair>div{min-width:0;overflow:hidden}.vpair figure{width:100%!important}
@@ -277,8 +284,8 @@ a:hover{color:var(--accent)}
 .marquee svg{display:block;height:24px;width:auto;flex:none;padding-right:calc(24px * 38 / 55)}
 @keyframes mq{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.marquee .track{animation:none;flex-wrap:wrap}.marquee{-webkit-mask-image:none;mask-image:none}.marquee svg+svg{display:none}.marquee svg{height:auto;width:100%}}
-.also{font-size:13px;line-height:1.65;color:var(--muted);margin:12px 0 0}
-.para{color:var(--muted);font-size:13px;line-height:1.65;margin:0}
+.also{font-size:15px;line-height:1.65;color:var(--muted);margin:12px 0 0}
+.para{color:var(--muted);font-size:15px;line-height:1.65;margin:0}
 .para b{color:var(--ink);font-weight:400}
 .hero .para{color:var(--muted)}.hero .para b{color:var(--ink)}
 .info{margin-top:96px;padding-top:14px;border-top:1px solid var(--line);display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 24px}
@@ -292,7 +299,7 @@ a:hover{color:var(--accent)}
 .aboutwrap .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
 .aboutwrap .credit{margin:8px 0 0;color:var(--muted)}
 .aboutwrap .lead,.aboutwrap h3,.aboutwrap .recog,.aboutwrap .clients{max-width:720px}
-.clients{list-style:none;margin:0;padding:0;column-count:3;column-gap:24px;font-size:13px;line-height:1.65;color:var(--ink)}
+.clients{list-style:none;margin:0;padding:0;column-count:3;column-gap:24px;font-size:15px;line-height:1.65;color:var(--ink)}
 @media(max-width:1100px){.aboutwrap{grid-template-columns:1fr}.aboutwrap .photo{min-height:0}.aboutwrap .photo .ph{flex:none;aspect-ratio:4/5}}
 @media(max-width:1100px){.aboutwrap .abouttxt>.open{order:-1;margin:0 0 16px}.info .aboutwrap .lead{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}}
 @media(max-width:1100px){.aboutwrap{gap:0}.abouttxt{display:contents}.aboutwrap .photo{order:1;margin:24px 0 4px}.abouttxt>*:not(.para){order:2}}
@@ -300,12 +307,12 @@ a:hover{color:var(--accent)}
 @media(max-width:900px){.clients{column-count:2}}
 .info .para{color:var(--ink)}
 .info .lead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:28px 0 0}
-.info .para,.info .lead dt,.info .lead dd,.info h3,.recog,.info .links{font-size:13px;line-height:1.65;font-weight:400;color:var(--ink)}
+.info .para,.info .lead dt,.info .lead dd,.info h3,.recog,.info .links{font-size:15px;line-height:1.65;font-weight:400;color:var(--ink)}
 .info .lead dd,.info h3{color:var(--muted)}
 .info .lead dt{margin:0 0 8px}.info .lead dd{margin:0}
 .info h3{margin:32px 0 0}
 .recog{list-style:none;margin:0;padding:0}
-.exp{list-style:none;margin:0;padding:0;max-width:720px;font-size:13px;line-height:1.65}
+.exp{list-style:none;margin:0;padding:0;max-width:720px;font-size:15px;line-height:1.65}
 .exp li{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 80px;gap:24px;padding:6px 0;border-top:1px solid var(--line)}
 .exp li:last-child{border-bottom:1px solid var(--line)}
 .exp li span:nth-child(2){color:var(--muted)}.exp li span:nth-child(3){color:var(--muted);text-align:right}
@@ -318,7 +325,7 @@ a:hover{color:var(--accent)}
 @media(max-width:640px){.bar{gap:2px 16px}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*var(--gut,16px));padding-right:16px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.chips::-webkit-scrollbar{display:none}.chips button{white-space:nowrap;flex:none}}
 .chips button[aria-pressed=true],.views button[aria-pressed=true]{color:var(--accent)}
 .chips button:hover,.views button:hover{color:var(--ink)}
-.chips sup{font-size:10px;margin-left:2px}
+.chips sup{font-size:11px;margin-left:2px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px}
 .grid.single{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:640px){.grid.single{grid-template-columns:1fr}}
@@ -349,33 +356,33 @@ a:hover{color:var(--accent)}
 footer{margin-top:40px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 /* project page */
 .sticky{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.sticky .brand{font-size:13px}.sticky .brand .mark{width:22px;height:22px}.sticky .brand>span{animation:none}
+.sticky .brand{font-size:15px}.sticky .brand .mark{width:22px;height:22px}.sticky .brand>span{animation:none}
 .sticky .in{max-width:1440px;margin:0 auto;padding:12px clamp(16px,3vw,40px);display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:space-between;align-items:center}
 .sticky .t{text-transform:uppercase}
 .sticky .tm{display:flex;gap:20px;align-items:baseline;flex:1;justify-content:center;min-width:0}
-.sticky .nav{font-size:13px}
+.sticky .nav{font-size:15px}
 @media(max-width:860px){.sticky .tm{order:3;flex:1 0 100%;justify-content:flex-start;flex-wrap:wrap;gap:0 14px}}
-.open{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.65;color:var(--ink);margin:22px 0 0}
+.open{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.65;color:var(--ink);margin:22px 0 0}
 .open i{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
 .abouttxt .open{margin:0 0 16px}
 .hero .open{margin-top:22px;color:var(--ink)}
-@media(max-width:860px){.sticky .in{flex-wrap:wrap;gap:2px 20px}}
+@media(max-width:860px){.sticky .in{flex-wrap:wrap;gap:12px 20px;padding-top:14px;padding-bottom:14px}}
 @media(max-width:480px){.sticky .brand>span{display:none}}
 @media(max-width:480px){.hbar{gap:8px}.hbar .brand{gap:8px}.hbar .nav{gap:14px}.hbar .theme{padding:10px 0}}
 @media(max-width:359px){.hbar .brand>span{display:none}}
 .sticky .meta{color:var(--muted)}
 .intro{max-width:820px;margin:40px auto 56px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 24px;padding:0 clamp(16px,3vw,40px)}
 .intro dt{color:var(--muted)}.intro dd{margin:0}
-.intro dd.lead{grid-column:1/-1;font-size:15px;line-height:1.55;margin-bottom:18px;max-width:62ch}
-.intro .cr{font-size:11px;color:var(--muted);padding-top:8px}.intro dd.cr ul{list-style:none;margin:0;padding:0}.intro dd.cr li{margin-bottom:2px}
-@media(max-width:640px){.intro{grid-template-columns:1fr;gap:2px}.intro dd{margin-bottom:10px}}
+.intro dd.lead{grid-column:1/-1;font-size:17px;line-height:1.55;margin-bottom:18px;max-width:62ch}
+.intro .cr{} .intro dd.cr li{margin-bottom:0} /* 2026-12-08: credits match the other rows on all screens */.intro dd.cr ul{list-style:none;margin:0;padding:0}.intro dd.cr li{margin-bottom:2px}
+@media(max-width:640px){.intro{grid-template-columns:1fr;gap:0}.intro dt{margin:0 0 1px}.intro dd{margin:0 0 12px;line-height:1.45}.intro dd.cr li{margin-bottom:0}.intro dd.lead{margin-bottom:22px}}
 .stack{--sg:clamp(40px,8vw,120px);display:grid;gap:var(--sg);justify-items:center;padding:0 clamp(16px,3vw,40px)}
 .stack figure{margin:0;width:min(70vw,1100px)}
 /* image after image: same gap as the grids; big gap only around text sections */
 .stack>:is(figure,.picset,.shorts,.vpair)+:is(figure,.picset,.shorts,.vpair){margin-top:calc(var(--gut) - var(--sg))}
 /* text section straight after text section: tighter, so runs of text read as one block */
 .stack>.sec+.sec:not(.rest){margin-top:calc(clamp(32px,4vw,56px) - var(--sg))}
-.stack>.sec.lede{margin-bottom:calc(36px - var(--sg))}.stack>.picset+.sec.rest{margin-top:calc(36px - var(--sg))}
+.stack>.sec.lede{align-self:start}.stack>.sec.lede+*{margin-top:calc(36px - var(--sg));align-self:start} /* 2026-12-08: a negative margin-bottom here stretched the lede in the grid and left a ~100px gap */.stack>.picset+.sec.rest{margin-top:calc(36px - var(--sg))}.stack>.picset:has(>.c)+.sec{margin-top:calc(36px - var(--sg));align-self:start} /* 2026-12-08: text after a card/diagram block sits as close as the text above it */
 .stack img{display:block;width:100%;height:auto;max-height:88vh;object-fit:contain}
 .stack.fullw img{max-height:none}
 @media(max-width:640px){.stack figure{width:100%}}
@@ -429,6 +436,7 @@ footer{margin-top:40px;color:var(--muted);display:flex;justify-content:space-bet
 .split img{display:block;width:100%;height:auto;max-height:none;border-radius:0}
 .split figcaption{margin-top:6px;color:var(--muted)}
 @media(max-width:820px){.split{grid-template-columns:1fr;width:100%}.split .txt{position:static}}
+/* 2026-12-08: tools row is the last .sec in the stack, so it lines up with Impact / What I learned */
 .next{max-width:1440px;margin:96px auto 0;padding:14px clamp(16px,3vw,40px) 64px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 """
 
@@ -510,6 +518,13 @@ DOTS = [(149,29),(234.2,64.3),(269.5,149.5),(234.2,234.7),(149,270),(63.8,234.7)
 MARK = '<svg class="mark" width="36" height="36" viewBox="0 0 300 300" aria-hidden="true"><g fill="currentColor">' + "".join(f'<circle cx="{x}" cy="{y}" r="19.5"/>' for x, y in DOTS) + "</g></svg>"
 SUN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
 
+def mdlinks(t):
+    """2026-12-08: [text](url) in the About paragraph becomes an outbound link; everything else is escaped."""
+    out, pos = "", 0
+    for m in re.finditer(r"\[([^\]]+)\]\((https?://[^)]+)\)", t):
+        out += e(t[pos:m.start()]) + f'<a href="{e(m.group(2))}" target="_blank" rel="noopener">{e(m.group(1))}</a>'; pos = m.end()
+    return out + e(t[pos:])
+
 def bold(t):
     return re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", e(t))
 
@@ -521,6 +536,7 @@ def head(title, depth):
 <meta name="description" content="{e(SITE['making'])}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..500&display=swap">
+<link rel="icon" href="{up}favicon.svg" type="image/svg+xml"><link rel="icon" href="{up}favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
 <link rel="stylesheet" href="{up}assets/style.css"><script src="{up}assets/app.js"></script></head><body>"""
 
 def navlinks(up, cur):
@@ -575,14 +591,14 @@ index = head(SITE["name"], 0) + f"""
 </div></body></html>"""
 ABOUT_HTML = f"""<section class="info" id="about"><h2>About</h2><div class="aboutwrap"><div class="abouttxt">
  <p class="open"><i></i>{e(SITE['status'])}</p>
- <p class="para">{e(SITE['about'])}</p>
+ <p class="para">{mdlinks(SITE['about'])}</p>
  <dl class="lead">{"".join(f"<div><dt>{e(h)}</dt><dd>{e(t)}</dd></div>" for h, t in SITE['lead'])}</dl>
  <h3>Select clients</h3>{LOGOS}
  <h3>Recognition</h3><ul class="recog">{''.join(('<li><a href="'+e(x[1])+'">'+e(x[0])+' ↗</a></li>') if isinstance(x, tuple) else '<li>'+e(x)+'</li>' for x in SITE['recognition'])}</ul></div>
  <div class="photo"><div class="ph"><img src="../img/{e(SITE['photo'])}" alt="Sanjeev Kugan, seated on a wooden stool" loading="lazy"></div><p class="credit">Photo: <a href="{e(SITE['photo_credit'][1])}" target="_blank" rel="noopener">{e(SITE['photo_credit'][0])} ↗</a></p></div>
 </div></section>
 """
-EXP_HTML = f"""<section class="info" id="experience"><h2>Experience</h2><div><ul class="exp">{"".join(f"<li><span>{e(r)}</span><span>{e(org)}</span><span>{e(y)}</span></li>" for r, org, y in SITE['experience'])}</ul></div></section>"""
+EXP_HTML = f"""<section class="info" id="experience"><h2>Experience</h2><div><ul class="exp">{"".join(f"<li><span>{e(r)}</span><span>{e(org)}</span><span>{e(y)}</span></li>" for r, org, y in SITE['experience'])}</ul></div></section><section class="info" id="education"><h2>Education</h2><div><ul class="exp">{"".join(f"<li><span>{e(r)}</span><span>{e(org)}</span><span>{e(y)}</span></li>" for r, org, y in SITE['education'])}</ul></div></section>"""
 CONTACT_HTML = f"""<section class="info" id="contact"><h2>Contact</h2><div class="links">
  <a href="{e(SITE['linkedin'])}">LinkedIn ↗</a><a href="{e(SITE['instagram'])}">Instagram ↗</a>
 </div></section>"""
@@ -604,6 +620,24 @@ open(os.path.join(OUT, "index.html"), "w").write(index)
 os.makedirs(os.path.join(OUT, "about"), exist_ok=True)
 open(os.path.join(OUT, "about", "index.html"), "w").write(about_page)
 open(os.path.join(OUT, "assets", "style.css"), "w").write(CSS + components.CSS)
+# ---- browser icon (2026-12-07): the dot ring, dots enlarged (r 19.5 -> 30) so they survive at 16px
+FAV_R = 32  # bigger dots on a tighter ring than the header mark, so they read at 16px
+FAV_DOTS = [(150 + 116 * math.sin(i * math.pi / 4), 150 - 116 * math.cos(i * math.pi / 4)) for i in range(8)]
+open(os.path.join(OUT, "favicon.svg"), "w").write(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><style>circle{fill:#005dcc}'
+    '@media(prefers-color-scheme:dark){circle{fill:#0a7aff}}</style>'
+    + "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{FAV_R}"/>' for x, y in FAV_DOTS) + "</svg>")
+def _fav_png(px, bg=None, pad=0.0):
+    from PIL import Image as _I, ImageDraw as _D
+    k = 8; big = px * k
+    im = _I.new("RGBA", (big, big), bg or (0, 0, 0, 0)); d = _D.Draw(im)
+    sc = big * (1 - 2 * pad) / 300; off = big * pad
+    for x, y in FAV_DOTS:
+        cx, cy, r = off + x * sc, off + y * sc, FAV_R * sc
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(0, 93, 204, 255))
+    return im.resize((px, px), _I.LANCZOS)
+_fav_png(32).save(os.path.join(OUT, "favicon-32.png"))
+_fav_png(180, bg=(235, 227, 212, 255), pad=0.16).save(os.path.join(OUT, "apple-touch-icon.png"))
 open(os.path.join(OUT, "assets", "app.js"), "w").write(JS)
 
 # ---- project pages
@@ -751,7 +785,7 @@ for i, w in enumerate(works):
 <div class="sticky"><div class="in"><a class="brand" href="../../index.html">{MARK}<span>{e(SITE['name'])}</span></a>
 <span class="tm"><span class="t">{e(w['title'])}</span><span class="meta">{(e(sub) + " · ") if sub else ""}{e(w['year'])}{counter}</span></span>
 {navlinks("../../", "")}</div></div>
-<main><dl class="intro">{intro}</dl><div class="stack{" fullw" if w["slug"] in FULLW else ""}">{figs}</div></main>
+<main><dl class="intro">{intro}</dl><div class="stack{" fullw" if w["slug"] in FULLW else ""}">{figs}{('<section class="sec tools"><h2>Tools</h2><div class="body">' + e(w["tools"]) + '</div></section>') if w["tools"] else ""}</div></main>
 <nav class="next"><a href="../../index.html">← All work</a><a href="../{nxt['slug']}/index.html">Next: {e(nxt['title'])} →</a></nav>
 <div class="wrap" style="padding-top:0">{footer()}</div></body></html>"""
     d = os.path.join(OUT, "work", w["slug"]); os.makedirs(d, exist_ok=True)
@@ -769,7 +803,9 @@ for dp, _, fs in os.walk(os.path.join(OUT, "img")):
         im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") and "transparency" in im.info or im.mode in ("RGBA", "LA") else "RGB")
         if im.width > MAXW: im = im.resize((MAXW, round(im.height * MAXW / im.width)), Image.LANCZOS)
         dst = os.path.splitext(src)[0] + ".webp"
-        im.save(dst, "WEBP", quality=Q, method=6); after += os.path.getsize(dst); os.remove(src)
+        im.save(dst, "WEBP", quality=Q, method=6); after += os.path.getsize(dst)
+        try: os.remove(src)
+        except OSError: pass  # some chats can't delete files; a leftover jpg is harmless (pages point at the .webp, site/ is never committed)
 _ref = re.compile(r"(img/[^\"'()\s]+?)\.(?:jpe?g|png)\b", re.I)
 for dp, _, fs in os.walk(OUT):
     for f in fs:

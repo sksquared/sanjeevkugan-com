@@ -11,7 +11,7 @@ Our leadership wanted a film that made current students proud to be at TMU and f
 - | Three weeks | A four-week hold left three weeks to lock locations, talent, dates and the film plan.
 - | Different days | Students were only free in the last week before classes, each on a different day.
 - | One lens | No location scouting, no rehearsal, and a budget for one lens.
-- | No talent | The basketball talent fell through at the last minute.
+- | Lost talent | The basketball talent fell through at the last minute.
 :::
 
 The question: how do you show a campus that isn't bound to a few blocks of Yonge Street when you can't get your students in the same place on the same day?

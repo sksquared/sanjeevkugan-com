@@ -194,7 +194,7 @@ CSS = r"""
 .c .c-card{background:var(--c-card);border:1px solid var(--c-cardline);border-radius:var(--c-r);padding:var(--c-pad);min-width:0}
 .c .c-card.is-dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .c .c-card.is-dark p,.c .c-card.is-dark .c-note,.c .c-card.is-dark .c-label,.c .c-card.is-dark .c-sub{color:color-mix(in srgb,var(--bg) 68%,transparent)}
-.c .c-label{display:block;color:var(--muted);margin-bottom:8px;font-size:11px;text-transform:uppercase;letter-spacing:.14em}
+.c .c-label{display:block;color:var(--muted);margin-bottom:8px;font-size:12px;text-transform:uppercase;letter-spacing:.14em}
 .c .c-note{display:block;color:var(--muted);margin-top:6px}
 .c .c-sub{display:block;color:var(--muted);font-style:italic;margin-top:2px}
 .c .c-ic{width:48px;height:48px;display:block;margin:-4px 0 22px -4px;color:var(--ink);opacity:.8}
@@ -231,11 +231,11 @@ CSS = r"""
 .c-day{padding:18px 14px 20px;border-left:1px solid var(--c-cardline);min-width:0}.c-day:first-child{border-left:0}
 .c-day ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .c-day li{border-radius:7px;padding:7px 10px;color:#2e2e2e;line-height:1.45}
-.c-units{margin-top:var(--c-gap);display:grid;grid-template-columns:1fr 2fr 1fr 1fr;gap:var(--c-gap);align-items:start;position:relative}
-.c-units::before{content:"";position:absolute;left:10%;right:10%;top:calc(var(--c-gap) * -1);border-top:1px solid var(--c-cardline)}
+.c-units{margin-top:calc(var(--c-gap) * 2);display:grid;grid-template-columns:1fr 2fr 1fr 1fr;gap:var(--c-gap);align-items:start;position:relative;--c-tree:color-mix(in srgb,var(--muted) 55%,transparent)}
+.c-units::before{content:"";position:absolute;left:calc((100% - 3 * var(--c-gap)) / 10);right:calc((100% - 3 * var(--c-gap)) / 10);top:calc(var(--c-gap) * -1);border-top:1.5px solid var(--c-tree)}
 .c-units .c-card{--c-pad:20px 24px;position:relative}
-.c-units .c-card::after{content:"";position:absolute;left:50%;top:calc(-1 * var(--c-gap) - 1px);height:var(--c-gap);border-left:1px solid var(--c-cardline)}
-.c-orgroot{display:flex;justify-content:space-between;align-items:baseline;gap:16px;--c-pad:22px 24px}.c-orgroot .c-note{margin:0}
+.c-units .c-card::after{content:"";position:absolute;left:50%;top:calc(-1 * var(--c-gap) - 1px);height:var(--c-gap);border-left:1.5px solid var(--c-tree)}
+.c-orgroot{display:flex;justify-content:space-between;align-items:baseline;gap:16px;--c-pad:22px 24px}.c-orgroot{position:relative}.c-orgroot::after{content:"";position:absolute;left:50%;top:100%;height:var(--c-gap);border-left:1.5px solid color-mix(in srgb,var(--muted) 55%,transparent)} /* 2026-12-08: stem from the root down to the branch line, so the line sits clear of the card */.c-orgroot .c-note{margin:0}
 .c-kids{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px}
 .c-kids li{background:color-mix(in srgb,var(--bg) 10%,transparent);border:1px solid color-mix(in srgb,var(--bg) 18%,transparent);border-radius:9px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;color:var(--bg)}
 .c-kids .c-count{color:color-mix(in srgb,var(--bg) 60%,transparent)}.c .c-kids .c-note{margin:0;color:color-mix(in srgb,var(--bg) 60%,transparent)}
@@ -254,13 +254,18 @@ CSS = r"""
   .c-flow .c-chain>.c-card:nth-child(3)::before{content:"↓";left:50%;top:-31px;transform:translateX(-50%)}
   .c-flow .c-chain>.c-card:nth-child(4)::before{content:"←";left:auto;right:-30px}}
 @container (max-width:520px){.c--flow{--c-pad:16px}.c-flow .c-chain{column-gap:28px}.c-flow .c-chain>.c-card:nth-child(2)::before{left:-21px}.c-flow .c-chain>.c-card:nth-child(4)::before{right:-21px}
-  .c-flow .c-chip{font-size:11px;padding:3px 6px}.c-flow h4,.c-flow .c-sub,.c-flow p{font-size:12px}}
+  .c-flow .c-chip{font-size:12px;padding:3px 6px}.c-flow h4,.c-flow .c-sub,.c-flow p{font-size:13px}}
 @container (max-width:760px){.c-units{grid-template-columns:1fr 1fr}.c-unit-open{grid-column:1/-1;grid-row:1}.c-units::before,.c-units .c-card::after{display:none}}
 @container (max-width:640px){.c-row,.c-chain:not(.c-fcards){grid-template-columns:1fr}.c-chain:not(.c-fcards){row-gap:40px}
   .c-chain:not(.c-fcards)>.c-card:not(:first-child)::before{content:"↓";left:50%;top:-30px;transform:translateX(-50%)}
   .c-week{grid-template-columns:1fr}.c-day{border-left:0;border-top:1px solid var(--c-cardline)}.c-day:first-child{border-top:0}
   .c-loopgrid{grid-template-columns:1fr}.c-via .c-arrow{transform:rotate(90deg)}.c-loopgrid>.c-card{min-height:200px}
   .c-swatches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 2026-12-08: on narrow screens the org chart becomes a tree: units indented under the root, joined by a rail and ticks */
+@container (max-width:760px){.c-units{grid-template-columns:1fr;margin-left:18px;padding-left:22px;margin-top:var(--c-gap)}.c-orgroot::after{display:none}
+  .c-unit-open{grid-row:auto}
+  .c-units::before{display:block;content:"";position:absolute;left:0;right:auto;top:calc(var(--c-gap) * -1);bottom:auto;height:calc(100% + var(--c-gap) - 30px);border-top:0;border-left:1.5px solid var(--c-tree)}
+  .c-units .c-card::after{display:block;content:"";position:absolute;left:-22px;top:30px;width:22px;height:0;border-left:0;border-top:1.5px solid var(--c-tree)}}
 @container (max-width:520px){.c-row[style*="--n:4"]{grid-template-columns:1fr}.c-steps{grid-template-columns:1fr}.c-units{grid-template-columns:1fr}.c{--c-pad:22px}}
 @media(max-width:640px){.c{width:100%}}
 """

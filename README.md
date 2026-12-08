@@ -25,7 +25,7 @@ then open http://localhost:8000 . Stop it with Ctrl+C. Once deployed, the videos
 Geist (SIL Open Font License), loaded from Google Fonts in `build.py`, weights 400–500. Switched 2026-12-03 from a licensed commercial font so the repo can be public. To change it, edit the `--mono` stack and the Google Fonts `<link>` in `build.py`.
 
 ## Updating the live site
-Nothing goes live until it is pushed. Edit works.csv, content/ or web/, then run `python3 build.py` and check localhost:8000. Then run `git add -A && git commit -m "what changed" && git push`. GitHub rebuilds and redeploys in about a minute. To undo, run `git revert HEAD` and push.
+Nothing goes live until it is pushed. Edit works.csv, content/ or web/, then run `./preview.sh` (rebuilds and starts localhost:8000 if it isn't running) and check localhost:8000. Then run `git add -A && git commit -m "what changed" && git push`. GitHub rebuilds and redeploys in about a minute. To undo, run `git revert HEAD` and push.
 
 ## Deploy
 The repo is public. `.gitignore` keeps `assets/`, `_work/`, `_originals/` and `references/` out of it. Hidden projects and tracking notes live in `../works-private.csv`, outside the repo.

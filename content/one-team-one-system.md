@@ -1,4 +1,4 @@
-image: ot_after_choose.jpg ~hover=ot_before_choose.jpg | ot_after_sl.jpg ~hover=ot_before_sl.jpg :: @choosetmu and @studentlifetmu after the rollout. Hover or tap to see before.
+image: ot_guide_snapshot.png ~link=../../img/one-team-one-system/One-team-one-system_Visual-Identity-Guide.pdf :: The visual identity guide, 17 pages
 
 ## Brief
 :::org
@@ -98,11 +98,12 @@ One set of flat highlight icons in OVPS colours covers both accounts. Story temp
 image: ot_reels.png
 Reel covers borrow Polaris Condensed Heavy in uppercase from the Admissions Viewbook, so prospects recognise us as they move into social.
 
-## Carousels
+## Carousels and feeds
 image: ot_ev_ath.jpg | ot_ev_well.jpg | ot_ev_aff.jpg
 image: ot_ath_1.jpg | ot_ath_2.jpg | ot_ath_3.jpg | ot_ath_4.jpg
 image: ot_well_1.jpg | ot_well_2.jpg | ot_aff_1.jpg | ot_aff_2.jpg
 image: ot_exam_1.jpg | ot_exam_2.jpg | ot_exam_3.jpg | ot_exam_4.jpg :: The exam carousel, with icons in place of text
+image: ot_after_choose.jpg ~hover=ot_before_choose.jpg | ot_after_sl.jpg ~hover=ot_before_sl.jpg :: @choosetmu and @studentlifetmu after the rollout. Hover or tap to see before.
 Athletics, Wellbeing and Student Affairs share one carousel layout, each in its department colour, with fewer words and more images. The exam carousel follows the same system.
 
 ## Rollout
@@ -130,6 +131,4 @@ icon:cloud | Shared drive | Google Drive · 1 TB cap ;; copied by hand | every q
 stats: 1 TB = the cap the whole system lives inside | 6 = one-to-ones that shaped it | 7 = student creatives a term, at most
 One team working from one drive, one calendar and one look. Working files live in the shared drive, not personal folders, so anyone can pick up a teammate's project. Both channels and email plan from the same Asana calendar, which was still running a year later. A student who follows ChooseTMU as a prospect lands on a StudentLifeTMU feed that looks like the same school.
 
-## The guide
-image: ot_guide_snapshot.png ~link=../../img/one-team-one-system/One-team-one-system_Visual-Identity-Guide.pdf :: The visual identity guide, 17 pages
 I closed the project with a visual identity guide for the team: palette, type, profile and highlight icons, story templates, kickers, Reel covers and carousels, so anyone could make on-brand work without starting from scratch.
