@@ -100,6 +100,7 @@ def content_box(path, th=18):
 FULL_VIDS = set()
 IMG_LINKS = {}
 IMG_HOVER = {}  # "a.jpg ~hover=b.jpg": b shows over a on hover (before/after)
+IMG_MOBILE = {}  # 2026-12-08: "a.png ~mobile=b.png": phones (<=640px) get b instead of a
 
 def load_content(slug):
     """content/<slug>.md -> (videos, sections, blocks). Order in the file is the order on the page:
@@ -135,8 +136,9 @@ def load_content(slug):
             blocks.append(("break", None))
         elif line.startswith("## "):
             cur = [line[3:].strip(), [], []]; secs.append(cur); blocks.append(("sec", cur))
-        elif line.lower().startswith("stats:") and cur is not None:
+        elif line.lower().startswith("stats:"):
             # "stats: 1.2M = label | 27 = label": big numbers set beside the image row above it
+            if cur is None: cur = ["", [], []]; secs.append(cur); blocks.append(("sec", cur))  # 2026-12-09: stats above the first heading (top of page)
             cur[2].append((["__stats__"], line[6:].strip(), False))
         elif line.lower().startswith("image:"):
             if cur is None: cur = ["", [], []]; secs.append(cur); blocks.append(("sec", cur))  # images above the first heading
@@ -148,7 +150,10 @@ def load_content(slug):
             for piece in spec.split("|"):
                 hm = re.search(r"~hover=(\S+)", piece)
                 if hm: IMG_HOVER[piece.replace(hm.group(0), "").strip()] = hm.group(1)
-            spec = re.sub(r"~hover=\S+", "", spec)
+            for piece in spec.split("|"):
+                mm = re.search(r"~mobile=(\S+)", piece)
+                if mm: IMG_MOBILE[re.sub(r"~\w+=\S+", "", piece).strip()] = mm.group(1)
+            spec = re.sub(r"~(hover|mobile)=\S+", "", spec)
             files_ = [x.strip() for x in spec.split("|") if x.strip()]
             if lm:
                 for f_ in files_: IMG_LINKS[f_] = lm.group(1)
@@ -162,7 +167,7 @@ def sec_html(lines):
     """Paragraphs (blank line between), "- " bullets, "### " sub-heads, [text](url) links, *italic*."""
     def inline(t):
         out, pos = "", 0
-        for m in re.finditer(r"\[([^\]]+)\]\((https?://[^)]+)\)", t):
+        for m in re.finditer(r"\[([^\]]+)\]\((https?://[^)]+|\.\./[^)]+)\)", t):  # 2026-12-09: relative links (e.g. a PDF in img/) too
             out += html.escape(t[pos:m.start()]) + f'<a href="{html.escape(m.group(2))}">{html.escape(m.group(1))} ↗</a>'; pos = m.end()
         out += html.escape(t[pos:])
         out = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", out)
@@ -233,6 +238,9 @@ for w in works:
     refs = [f for k, b in w["content"][2] if k == "sec" for row, *_ in b[2] for f in row if f not in ("__stats__", "__comp__", "__vid__")]
     refs += [f[:-4] + ".jpg" for f in refs if f.endswith(".mp4")]  # still frame for a looping clip
     refs += [IMG_HOVER[f] for f in refs if f in IMG_HOVER]  # the image revealed on hover
+    refs += [IMG_MOBILE[f] for f in refs if f in IMG_MOBILE]  # the phone version
+    _md = os.path.join(ROOT, "content", w["slug"] + ".md")
+    if os.path.exists(_md): refs += re.findall(r"\bimg:([^\s|]+)", open(_md).read())  # 2026-12-09: images inside :::cards
     for f in [w["cover"]] + w["images"] + (["loop.mp4"] if w["loop"] else []) + refs:
         shutil.copy2(os.path.join(WEB, w["slug"], f), dst)
     if w["proof"].lower().endswith(".pdf") and "://" not in w["proof"]:
@@ -325,16 +333,18 @@ a:hover{color:var(--accent)}
 @media(max-width:640px){.info{grid-template-columns:1fr}.info .lead{grid-template-columns:1fr}.nav{gap:16px}}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:24px 0 12px;padding-top:10px;border-top:1px solid var(--line)}
 .chips,.views{display:flex;gap:4px 18px;flex-wrap:wrap}
+.brow{display:flex;align-items:baseline;gap:12px;min-width:0}.brow .chips{min-width:0}.blab{color:var(--muted);opacity:.7;flex:none;padding:6px 0}.views{gap:14px;align-self:center}.views button{line-height:0;padding:6px 2px}.brow:has(.views){align-items:center} /* 2026-12-09: grid/list as icons */@media(max-width:640px){.blab{min-width:3.4em}} /* 2026-12-09: plain labels so non-designers know what each row does */
 .chips button,.views button{font:inherit;background:none;border:0;color:var(--muted);padding:6px 0;cursor:pointer;text-transform:uppercase;letter-spacing:-.02em}
 @media(max-width:640px){.bar{gap:2px 16px}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*var(--gut,16px));padding-right:16px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.chips::-webkit-scrollbar{display:none}.chips button{white-space:nowrap;flex:none}}
 .chips button[aria-pressed=true],.views button[aria-pressed=true]{color:var(--accent)}
-.chips button:hover,.views button:hover{color:var(--ink)}
+@media(hover:hover){.chips button[aria-pressed=false]:hover,.views button[aria-pressed=false]:hover{color:var(--ink)}} /* 2026-12-09: a tapped filter on a phone kept the hover colour instead of turning blue */
 .chips sup{font-size:11px;margin-left:2px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px}
 .grid.single{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:640px){.grid.single{grid-template-columns:1fr}}
 @media(max-width:1024px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.grid{grid-template-columns:1fr}.rows{grid-template-columns:92px minmax(0,1fr);gap:4px 14px}}
+@media(max-width:640px){.grid:not(.single){grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}.grid:not(.single) .cap{display:block}.grid:not(.single) .cap .y{display:block;margin-bottom:2px}} /* 2026-12-09: on phones, any filter other than Selects switches to two columns so the click visibly does something */
 .card{text-decoration:none;display:block}
 .frame{position:relative;aspect-ratio:3/2;overflow:hidden;background:var(--line)}
 .frame img,.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -597,8 +607,8 @@ index = head(SITE["name"], 0) + f"""
  </div>
 </header>
 <main>
-<div class="bar"><nav class="chips" aria-label="Filter work">{chips}</nav>
-<div class="views" role="group" aria-label="View"><button type="button" data-view="overview" aria-pressed="true">Overview</button><button type="button" data-view="list" aria-pressed="false">List</button></div></div>
+<div class="bar"><div class="brow"><span class="blab" aria-hidden="true">Index:</span><nav class="chips" aria-label="Filter work">{chips}</nav></div>
+<div class="brow"><span class="blab" aria-hidden="true">View:</span><div class="views" role="group" aria-label="View"><button type="button" data-view="overview" aria-pressed="true" aria-label="Grid" title="Grid"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="6"/><rect x="9" y="1" width="6" height="6"/><rect x="1" y="9" width="6" height="6"/><rect x="9" y="9" width="6" height="6"/></svg></button><button type="button" data-view="list" aria-pressed="false" aria-label="List" title="List"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="14" height="2"/><rect x="1" y="7" width="14" height="2"/><rect x="1" y="12" width="14" height="2"/></svg></button></div></div></div>
 <section id="overview" class="grid single">{cards}</section>
 <section id="list" hidden><table class="list"><thead><tr><th>Title</th><th class="hide-s">Client</th><th class="hide-s">Category</th><th>Year</th></tr></thead><tbody>{rowsx}</tbody></table></section>
 <section class="info" id="contact"><h2>Contact</h2><div class="links">
@@ -752,6 +762,8 @@ for i, w in enumerate(works):
                                   f'autoplay muted loop playsinline preload="metadata" aria-label="{e(w["title"])}: {e(cap or x[0] or "screen recording")}"></video>')
                         continue
                     img_ = f'<img style="flex:{iw/ih:.4f} 1 0" src="../../img/{w["slug"]}/{f}" alt="{e(w["title"])}: {e(x[0])}" loading="lazy">'
+                    if f in IMG_MOBILE:
+                        img_ = f'<picture style="display:contents"><source media="(max-width:640px)" srcset="../../img/{w["slug"]}/{IMG_MOBILE[f]}">' + img_ + '</picture>'
                     if f in IMG_HOVER:
                         img_ = (f'<span class="swap" style="flex:{iw/ih:.4f} 1 0" tabindex="0">' + img_.replace(f'style="flex:{iw/ih:.4f} 1 0" ', '')
                                 + f'<img class="alt" src="../../img/{w["slug"]}/{IMG_HOVER[f]}" alt="" aria-hidden="true" loading="lazy"></span>')

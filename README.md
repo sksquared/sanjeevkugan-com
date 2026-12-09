@@ -39,5 +39,6 @@ Domain: GitHub repo → Settings → Pages → Custom domain `sanjeevkugan.com`.
 - **Video inside a section's visuals (2026-12-03):** add ` ~inrow` to a `video:` line and it sits in the section's visual rows in file order (e.g. between a `:::compare` and a `stats:` line). Consecutive `~inrow` videos share one row. Without it, videos still render after the section's text. A section whose first visual is an `~inrow` video reads text-first, like a component.
 - **Same-width photo pages (2026-12-04):** slugs in `FULLW` at the top of `build.py` drop the 88vh height cap, so every image fills the column width. Now: google, jack-org, canon-canada, lg-g5.
 - **Card images (2026-12-08):** end a `:::cards` line with ` | img:file.jpg` and the image sits at the foot of that card, bottoms aligned across the row. Used on RE&D's moodboard.
+- **Phone version of an image (2026-12-08):** `image: a.png ~mobile=b.png` serves b on screens 640px and under, a everywhere else. Used for the One team guide (3 columns desktop, 2 on phones).
 - **Hover reveal:** `image: after.jpg ~hover=before.jpg` shows the second image on hover or tap.
 - **Text-first diagram sections (2026-12-02):** a section whose first visual is a `:::component` renders as heading + first paragraph → diagram → the rest of the text. Sections that open with `image:` stay image-first, as in Method and RE&D.

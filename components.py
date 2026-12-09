@@ -5,7 +5,8 @@ Styling uses the site's own tokens (--line, --ink, --muted, --bg) with white car
 Sizing follows Sanjeev's one-team_approach / _challenge / _flow references: white cards, generous padding,
 small letterspaced labels, large line icons, equal boxes per row.
 
-  :::cards     one card per line:  icon:name | Label | Title | Body | img:file.jpg   (Label optional: use "-"; icons: folder calendar two scatter cap risk; img optional, sits at the card's foot)
+  :::rule      a divider line between two blocks (no content)
+  :::cards     one card per line:  icon:name | Label | Title | Body | img:file.jpg   (Label optional: use "-"; icons: folder calendar two scatter cap risk; img optional, sits under the title)
   :::compare   one card per line:  Label | Title | tag, tag, tag          (a leading * darkens a card)
   :::flow      one step per line:  Title | note | body | caption          (body items split by ";":
                                     `x` chip, `!x` dark chip, `~x` faint chip, "#Label ~ note" starts a panel, "↓" arrow, other text = note)
@@ -56,6 +57,7 @@ def render(name, lines):
     lines = [l for l in lines if l.strip()]
     cap = ""
     if lines and lines[-1].lower().startswith("caption:"): cap = lines.pop()[8:].strip()
+    if name == "rule": return '<hr class="c-rule">'  # 2026-12-08: a divider between two blocks in one section
     fn = {"cards": cards, "compare": compare, "flow": flow, "steps": steps, "calendar": calendar, "org": org, "loop": loop, "swatches": swatches}.get(name)
     if not fn: return f"<!-- unknown component {e(name)} -->"
     return f'<figure class="c c--{name}">{fn(lines)}' + (f'<figcaption>{inline(cap)}</figcaption>' if cap else "") + "</figure>"
@@ -72,7 +74,7 @@ def cards(lines):
         if len(p) >= 3: label, title, body = p[:3]
         else: label, (title, body) = "-", (p + ["", ""])[:2]
         lab = f'<span class="c-label">{e(label)}</span>' if label and label != "-" else ('<span class="c-label" aria-hidden="true">&nbsp;</span>' if any_label else "")
-        out += f'<div class="c-card{" has-img" if im else ""}">{ic}{lab}<h4>{inline(title)}</h4><p>{inline(body)}</p>{im}</div>'
+        out += f'<div class="c-card{" has-img" if im else ""}">{ic}{lab}<h4>{inline(title)}</h4>{im}<p>{inline(body)}</p></div>'  # 2026-12-09: image under the title, text below
     return f'<div class="c-row" style="--n:{len(lines)}">{out}</div>' + groups
 
 def compare(lines):
@@ -202,7 +204,7 @@ CSS = r"""
 .c .c-sub{display:block;color:var(--muted);font-style:italic;margin-top:2px}
 .c .c-ic{width:48px;height:48px;display:block;margin:-4px 0 22px -4px;color:var(--ink);opacity:.8}
 .c .c-card.is-dark .c-ic{color:var(--bg)}
-.c .c-card.has-img{display:flex;flex-direction:column}.c .c-card .c-img{display:block;width:100%;height:auto;margin-top:auto;padding-top:20px;box-sizing:content-box;max-width:100%}
+.c .c-card.has-img{display:flex;flex-direction:column}.c .c-card .c-img{display:block;width:100%;height:auto;margin:16px 0 4px;max-width:100%}
 .c-row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--c-gap)}
 .c-chain{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:44px;row-gap:var(--c-gap)}
 .c-chain>.c-card{position:relative}
@@ -228,7 +230,7 @@ CSS = r"""
 .c-flow .c-groups{column-gap:44px}
 .c-groups span:empty{border:0}.c-groups span:empty::before,.c-groups span:empty::after{display:none}
 .c-groups span{position:relative;border-top:1px solid var(--muted);padding-top:12px;margin:0 6px}
-.c-groups span::before,.c-groups span::after{content:"";position:absolute;top:-1px;height:7px;border-left:1px solid var(--muted)}.c-groups span::before{left:0}.c-groups span::after{right:0}
+.c-groups span::before,.c-groups span::after{content:"";position:absolute;top:-8px;height:7px;border-left:1px solid var(--muted)} /* 2026-12-09: ticks point up, toward the cards they group */.c-groups span::before{left:0}.c-groups span::after{right:0}
 .c-legend{list-style:none;margin:0 0 12px;padding:0;display:flex;gap:20px;color:var(--muted)}
 .c-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
 .c-week{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));background:var(--c-card);border:1px solid var(--c-cardline);border-radius:var(--c-r);overflow:hidden}
@@ -265,6 +267,9 @@ CSS = r"""
   .c-week{grid-template-columns:1fr}.c-day{border-left:0;border-top:1px solid var(--c-cardline)}.c-day:first-child{border-top:0}
   .c-loopgrid{grid-template-columns:1fr}.c-via .c-arrow{transform:rotate(90deg)}.c-loopgrid>.c-card{min-height:200px}
   .c-swatches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 2026-12-09: diagrams, and image rows that end in a caption, get room to breathe; uncaptioned image rows stay tight */
+.stack .picset>.c+*,.stack .picset>*+.c,.stack .picset>figure:has(>figcaption)+*{margin-top:clamp(20px,3vw,40px)}.stack .picset>.c-rule+*{margin-top:0}
+.c-rule{width:min(70vw,1100px);border:0;border-top:1px solid var(--line);margin:clamp(28px,4vw,48px) 0 clamp(12px,2vw,24px)}.stack>.picset:has(>.c-rule:last-child)+*{margin-top:calc(24px - var(--sg));align-self:start}@media(max-width:640px){.c-rule{width:100%}}
 /* 2026-12-08: on narrow screens the org chart becomes a tree: units indented under the root, joined by a rail and ticks */
 @container (max-width:760px){.c-units{grid-template-columns:1fr;margin-left:18px;padding-left:22px;margin-top:var(--c-gap)}.c-orgroot::after{display:none}
   .c-unit-open{grid-row:auto}
