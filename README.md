@@ -40,5 +40,7 @@ Domain: GitHub repo → Settings → Pages → Custom domain `sanjeevkugan.com`.
 - **Same-width photo pages (2026-12-04):** slugs in `FULLW` at the top of `build.py` drop the 88vh height cap, so every image fills the column width. Now: google, jack-org, canon-canada, lg-g5.
 - **Card images (2026-12-08):** end a `:::cards` line with ` | img:file.jpg` and the image sits at the foot of that card, bottoms aligned across the row. Used on RE&D's moodboard.
 - **Phone version of an image (2026-12-08):** `image: a.png ~mobile=b.png` serves b on screens 640px and under, a everywhere else. Used for the One team guide (3 columns desktop, 2 on phones).
+- **Stats under the heading (2026-12-09):** end a `stats:` line with ` ~under` (stats after the heading + first paragraph) or ` ~after` (stats after all of the section's text, before its videos). Faculty Series I uses `~after`.
+- **Scroll moodboard (2026-12-10):** `moodboard: <slug>.moodboard.json` on its own line between two sections. Images pile up and float on scroll, then sort into a storyboard. Wording, image order and pairings live in that json file (in `content/`); images in `web/<slug>/moodboard/`; code, sizes and speed in `moodboard.py`. One per page. Used on We are the city.
 - **Hover reveal:** `image: after.jpg ~hover=before.jpg` shows the second image on hover or tap.
 - **Text-first diagram sections (2026-12-02):** a section whose first visual is a `:::component` renders as heading + first paragraph → diagram → the rest of the text. Sections that open with `image:` stay image-first, as in Method and RE&D.

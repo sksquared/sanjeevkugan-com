@@ -1,4 +1,5 @@
 stats: 42 = videos across six faculties and two recruitment cycles | 1.8× = shares per view vs ChooseTMU's other Reels, both series | 2.2× = shares on student-led videos vs faculty overviews, Series II
+image: fs_gcm.jpg :: Series II: a Graphic Communications Management student and her instructor, with the packaging they made
 image: fs_history_eq.jpg | fs_philosophy_eq.jpg | fs_archsci_eq.jpg
 image: 01.jpg
 
@@ -16,8 +17,8 @@ Fit interviews first | A short pre-production call screened each professor, shap
 Self-serve booking | Faculty picked their own interview and shoot slots, with no back-and-forth over email.
 One plan in Asana | Every video was tracked from booking to post, with tasks we could copy for the next shoot.
 :::
-image: fs_booking.jpg | fs_asana.jpg :: The pre-production booking page · the Asana production plan
 stats: 278 = tasks completed, Series I | 10.5 = hours of pre-production interviews, planning and coordination, Series I | 27.5 = hours of production, Series I
+image: fs_booking.jpg | fs_asana.jpg :: The pre-production booking page · the Asana production plan
 Two people, six faculties, and all our regular work alongside it. The series only worked if the process protected our time.
 
 ## Series I · 2024–25
@@ -25,7 +26,8 @@ video: https://www.youtube.com/shorts/6XXV8vPCOBU | How do you prepare students 
 ---
 video: https://www.youtube.com/shorts/3JvNS_MRlss | Game Design
 video: https://www.youtube.com/shorts/C_2gjP2iQyg | Public Health
-stats: 27 = videos across six faculties and ten programs, Oct 2024 – May 2025 | 42% = of ChooseTMU's video posts that cycle, on Instagram, TikTok and YouTube Shorts | 2× = shares per view vs the channel's other TikToks (1.4× on Instagram)
+stats: 27 = videos across six faculties and ten programs, Oct 2024 – May 2025 | 42% = of ChooseTMU's video posts that cycle, on Instagram, TikTok and YouTube Shorts | 2× = shares per view vs the channel's other TikToks (1.4× on Instagram) ~after
+image: fs_prof_history.jpg :: Series I put professors on camera, one program at a time
 Professors on camera, one program at a time. Caroline led the pre-production interviews and interviewed faculty on shoot days. I shot every video, and we split the edit. Every video went to all three platforms, from the first on October 3 to the last on May 8; a library tour shot in the same run went up the next fall.
 
 The series didn't out-reach the channel's other posts organically, but it was passed on more: higher shares per view on Instagram and TikTok, and most of the channel's YouTube Shorts shares.

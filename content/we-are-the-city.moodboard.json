@@ -1,0 +1,37 @@
+{
+  "steps": [["1. Moodboard", "Finding the look with Caroline"], ["2. Storyboard", "Turning Michelle’s script into a story, with Caroline"]],
+  "stages": {"Establishing": "#fff3b0", "Journey": "#b9efc9", "Arrival": "#ddd6fc", "Conclusion": "#c8dbff"},
+  "tiles": [
+    {"img": "m_court.webp", "alt": "Basketball court under the Toronto skyline", "x": -0.03, "y": 0.02, "w": 0.33, "r": 1.27, "pos": "50% 55%", "to": 1},
+    {"img": "m_market.webp", "alt": "Man standing still on a busy market street", "x": 0.27, "y": -0.21, "w": 0.19, "r": 0.8, "pos": "50% 20%", "to": 3, "same": 1},
+    {"img": "m_planting.webp", "alt": "Gloved hands planting in soil", "x": -0.33, "y": 0.25, "w": 0.17, "r": 0.75, "pos": "50% 50%", "to": 9, "half": "l", "same": 1},
+    {"img": "m_farm.webp", "alt": "Rooftop farm between towers", "x": -0.35, "y": -0.22, "w": 0.16, "r": 0.66, "pos": "50% 45%", "to": 9, "half": "r", "same": 1},
+    {"img": "m_lab.webp", "alt": "Student at a microscope, from above", "x": 0.31, "y": 0.29, "w": 0.24, "r": 1.25, "pos": "50% 35%", "to": 12, "same": 1},
+    {"img": "m_subway.webp", "alt": "Passenger framed in a subway door", "x": 0.08, "y": -0.25, "w": 0.16, "r": 0.8, "pos": "50% 55%", "to": 2},
+    {"img": "m_dancer.webp", "alt": "Dancer on a dark stage", "x": -0.12, "y": 0.35, "w": 0.24, "r": 1.35, "pos": "50% 80%", "to": 10},
+    {"img": "m_stairs.webp", "alt": "Two friends on campus steps", "x": 0.43, "y": 0, "w": 0.16, "r": 0.81, "pos": "50% 30%", "to": 7},
+    {"img": "m_library.webp", "alt": "Student seen through library shelves", "x": -0.15, "y": -0.33, "w": 0.22, "r": 1.23, "pos": "50% 35%", "to": 8, "half": "l", "same": 1},
+    {"img": "m_cafe.webp", "alt": "Two friends outside a café", "x": 0.16, "y": 0.22, "w": 0.13, "r": 0.6, "pos": "50% 45%", "to": 4, "half": "r", "same": 1},
+    {"img": "m_crossing.webp", "alt": "Man standing still as people rush past, from above", "x": -0.22, "y": 0.03, "w": 0.16, "r": 0.8, "pos": "50% 35%", "to": 13},
+    {"img": "m_dunk.webp", "alt": "Player mid-dunk", "x": 0.03, "y": -0.02, "w": 0.13, "r": 0.72, "pos": "50% 30%", "to": 11},
+    {"img": "m_street.webp", "alt": "Fisheye view up a downtown street", "x": -0.44, "y": 0.03, "w": 0.12, "r": 0.9, "pos": "50% 50%", "to": 5},
+    {"img": "m_seats.webp", "alt": "Student alone in red theatre seats", "x": 0.28, "y": 0.04, "w": 0.16, "r": 0.8, "pos": "50% 45%", "to": 0},
+    {"img": "m_studio.webp", "alt": "Student drawing in a studio", "x": -0.09, "y": 0.12, "w": 0.15, "r": 0.8, "pos": "50% 60%", "to": 0},
+    {"img": "m_bus.webp", "alt": "Student reading on the bus", "x": 0.04, "y": 0.34, "w": 0.12, "r": 0.77, "pos": "50% 50%", "to": 6}
+  ],
+  "frames": [
+    {"stage": "Establishing", "line": "We get asked what it means to be metropolitan.", "img": "s_01.webp"},
+    {"stage": "Establishing", "line": "It’s existing as part of a chosen family…while containing worlds.", "img": "s_02.webp"},
+    {"stage": "Establishing", "line": "It’s taking in the colours, sounds and frequencies of the city", "img": "s_03.webp"},
+    {"stage": "Journey", "line": "…while moving at your own pace…", "img": "s_04.webp"},
+    {"stage": "Journey", "line": "…to your own beat.", "img": "s_05.webp"},
+    {"stage": "Journey", "line": "Our metropolitan is Church street and TMU station. It’s the 505 streetcar.", "img": "s_06.webp"},
+    {"stage": "Arrival", "line": "Our metropolitan is world cuisine", "img": "s_07.webp"},
+    {"stage": "Arrival", "line": "and learning languages.", "img": "s_08.webp"},
+    {"stage": "Arrival", "line": "It’s skyscrapers and new developments.", "img": "s_09.webp"},
+    {"stage": "Arrival", "line": "It’s self-expression", "img": "s_10.webp"},
+    {"stage": "Arrival", "line": "and works of art", "img": "s_11.webp"},
+    {"stage": "Conclusion", "line": "It doesn’t look like any other campus. It’s bolder. It’s borderless.", "img": "s_12.webp"},
+    {"stage": "Conclusion", "line": "It’s the city. TMU is the city. We are the city.", "img": "s_13.webp"}
+  ]
+}

@@ -16,6 +16,8 @@ Our leadership wanted a film that made current students proud to be at TMU and f
 
 The question: how do you show a campus that isn't bound to a few blocks of Yonge Street when you can't get your students in the same place on the same day?
 
+moodboard: we-are-the-city.moodboard.json
+
 ## Approach
 image: 01.jpg
 image: 02.jpg
@@ -30,7 +32,7 @@ I graded it warm, with a vintage film look, so the city reads as cinematic and c
 ## Process
 image: wc_planning.jpg :: The film plan: locations in three neighbourhood clusters, talent and the scene-by-scene plan, and the call sheet for day 3 of 3
 ### Pre-production
-Caroline built the skeleton of the storyboard: 12 frames, each mapped to a line of Michelle's voiceover. I developed it into a shot-by-shot plan and a film plan that grouped every exterior into three neighbourhood clusters, each shot in one 7–10 am window, with interiors in the afternoons. Tools: Miro.
+Caroline built the skeleton of the storyboard: 13 frames, each mapped to a line of Michelle's voiceover. I developed it into a shot-by-shot plan and a film plan that grouped every exterior into three neighbourhood clusters, each shot in one 7–10 am window, with interiors in the afternoons. Tools: Miro.
 
 ### Production
 I directed and shot it on one lens. With no scouting, we shot to the shot list and fit in extra ideas whenever a moment opened up: transit, Church Street, the Chrysalis Theatre stage, the CUI Urban Water Lab, the library. When our basketball talent fell through, assistant coach Moustapha Youssouf helped me cast Kevin Toth, the team's star player. That gave the film its climax: a match cut from Kevin on camera to his winning shot in last year's championship. Tools: Sony a7 IV, Sony FE 24–70mm f/2.8 GM II.

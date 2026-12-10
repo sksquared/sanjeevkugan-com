@@ -6,6 +6,7 @@ Run:  python3 build.py   then open site/index.html in a browser.
 Source images in assets/ are never touched."""
 import csv, html, os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import moodboard  # scroll moodboard: "moodboard: <slug>.moodboard.json" in content/<slug>.md (2026-12-10)
 import components  # live HTML diagrams: ":::cards" etc. in content/<slug>.md
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -132,6 +133,8 @@ def load_content(slug):
                     else: cur[2].append((["__vid__"], [v], False))
                 else: blocks.append(("video", v))
                 if full: FULL_VIDS.add(m.group(1))
+        elif line.lower().startswith("moodboard:"):  # 2026-12-10: full-width scroll section between two sections
+            blocks.append(("moodboard", line[10:].strip()))
         elif line.strip() == "---":  # start a new row of videos
             blocks.append(("break", None))
         elif line.startswith("## "):
@@ -139,7 +142,8 @@ def load_content(slug):
         elif line.lower().startswith("stats:"):
             # "stats: 1.2M = label | 27 = label": big numbers set beside the image row above it
             if cur is None: cur = ["", [], []]; secs.append(cur); blocks.append(("sec", cur))  # 2026-12-09: stats above the first heading (top of page)
-            cur[2].append((["__stats__"], line[6:].strip(), False))
+            st_ = line[6:].strip(); mode_ = next((k for k in ("under", "after") if st_.endswith("~" + k)), False)  # 2026-12-09: "~under" = stats under the heading + first paragraph; "~after" = under all of the section's text
+            cur[2].append((["__stats__"], st_[:-len(mode_) - 1].strip() if mode_ else st_, mode_))
         elif line.lower().startswith("image:"):
             if cur is None: cur = ["", [], []]; secs.append(cur); blocks.append(("sec", cur))  # images above the first heading
             # "image: a.jpg" or "image: a.jpg | b.jpg" (side by side), optional ":: caption"
@@ -243,6 +247,8 @@ for w in works:
     if os.path.exists(_md): refs += re.findall(r"\bimg:([^\s|]+)", open(_md).read())  # 2026-12-09: images inside :::cards
     for f in [w["cover"]] + w["images"] + (["loop.mp4"] if w["loop"] else []) + refs:
         shutil.copy2(os.path.join(WEB, w["slug"], f), dst)
+    for k, b in w["content"][2]:
+        if k == "moodboard": moodboard.copy_images(ROOT, WEB, dst, w["slug"], b)
     if w["proof"].lower().endswith(".pdf") and "://" not in w["proof"]:
         shutil.copy2(os.path.join(WEB, w["slug"], w["proof"]), dst)
 
@@ -647,7 +653,7 @@ shutil.copy2(os.path.join(WEB, "_site", SITE["photo"]), os.path.join(OUT, "img",
 open(os.path.join(OUT, "index.html"), "w").write(index)
 os.makedirs(os.path.join(OUT, "about"), exist_ok=True)
 open(os.path.join(OUT, "about", "index.html"), "w").write(about_page)
-open(os.path.join(OUT, "assets", "style.css"), "w").write(CSS + components.CSS)
+open(os.path.join(OUT, "assets", "style.css"), "w").write(CSS + components.CSS + moodboard.CSS)
 # ---- browser icon (2026-12-07): the dot ring, dots enlarged (r 19.5 -> 30) so they survive at 16px
 FAV_R = 32  # bigger dots on a tighter ring than the header mark, so they read at 16px
 FAV_DOTS = [(150 + 116 * math.sin(i * math.pi / 4), 150 - 116 * math.cos(i * math.pi / 4)) for i in range(8)]
@@ -667,6 +673,7 @@ def _fav_png(px, bg=None, pad=0.0):
 _fav_png(32).save(os.path.join(OUT, "favicon-32.png"))
 _fav_png(180, bg=(235, 227, 212, 255), pad=0.16).save(os.path.join(OUT, "apple-touch-icon.png"))
 open(os.path.join(OUT, "assets", "app.js"), "w").write(JS)
+open(os.path.join(OUT, "assets", "moodboard.js"), "w").write(moodboard.JS)
 
 # ---- project pages
 for i, w in enumerate(works):
@@ -722,16 +729,20 @@ for i, w in enumerate(works):
         if k == "video": pend.append(x); continue
         if k == "break": blocks += vrow(pend); pend = []; continue
         blocks += vrow(pend); pend = []
+        if k == "moodboard":  # full width, so it sits between two .stack columns
+            blocks += '</div>' + moodboard.render(ROOT, w["slug"], x) + f'<div class="stack{" fullw" if w["slug"] in FULLW else ""}">'; continue
         if si > 0: blocks += "".join(items[(si-1)*per:si*per])
         if len(x) > 2 and x[2]:
             from PIL import Image as _I
             # Diagram sections read text-first: heading + first paragraph above the component, the rest below.
             # Sections that open with images (artefacts) keep image-first.
             textfirst = x[2][0][0] in (["__comp__"], ["__vid__"])  # an ~inrow video first also reads text-first
+            textfirst = textfirst or (x[2][0][0] == ["__stats__"] and x[2][0][2] in ("under", "after"))
             rest_html = x[1]
             if textfirst:
                 m_ = re.match(r"\s*(<(p|ul|ol)\b[^>]*>.*?</\2>)(.*)$", x[1], re.S)
                 lede_html, rest_html = (m_.group(1), m_.group(3)) if m_ else (x[1], "")
+                if x[2][0][0] == ["__stats__"] and x[2][0][2] == "after": lede_html, rest_html = x[1], ""
                 blocks += f'<section class="sec lede"><h2>{e(x[0])}</h2><div class="body">{lede_html}</div></section>'
             blocks += '<div class="picset">'
             rows_ = list(x[2])
