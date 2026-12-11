@@ -33,7 +33,7 @@ def render(root, slug, name, up="../../"):
 CSS = r"""
 /* scroll moodboard */
 .mb{position:relative;height:580vh;height:580svh;margin:clamp(40px,8vw,120px) 0}
-.mb-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.mb-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate}
 .mb-tile{position:absolute;left:0;top:0;margin:0;visibility:hidden;will-change:transform}
 .mb-tile{box-shadow:0 14px 34px rgb(23 24 28/var(--sh,0))}
 .mb-tile img,.mb-slot .fr{display:block;width:100%;height:100%;object-fit:cover}

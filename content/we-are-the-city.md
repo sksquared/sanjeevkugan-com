@@ -10,7 +10,7 @@ Our leadership wanted a film that made current students proud to be at TMU and f
 :::cards
 - | Three weeks | A four-week hold left three weeks to lock locations, talent, dates and the film plan.
 - | Different days | Students were only free in the last week before classes, each on a different day.
-- | One lens | No location scouting, no rehearsal, and a budget for one lens.
+- | One lens | No in-person scouting, no rehearsal, and a budget for one lens.
 - | Lost talent | The basketball talent fell through at the last minute.
 :::
 
@@ -29,21 +29,21 @@ I tried to keep the thread with an edit trick, cutting together students waving 
 
 I graded it warm, with a vintage film look, so the city reads as cinematic and closer to how students see Toronto.
 
+planboard: we-are-the-city.planboard.json
+
 ## Process
-image: wc_planning.jpg :: The film plan: locations in three neighbourhood clusters, talent and the scene-by-scene plan, and the call sheet for day 3 of 3
 ### Pre-production
-Caroline built the skeleton of the storyboard: 13 frames, each mapped to a line of Michelle's voiceover. I developed it into a shot-by-shot plan and a film plan that grouped every exterior into three neighbourhood clusters, each shot in one 7–10 am window, with interiors in the afternoons. Tools: Miro.
+Caroline built the skeleton of the storyboard: 13 frames, each mapped to a line of Michelle's voiceover. I developed it into a shot-by-shot plan and a film plan that grouped every exterior into three neighbourhood clusters, each shot in one 7–10 am window, with interiors in the afternoons. We scouted the exteriors on Google Maps, not in person. The interiors had to be visited and approved, which took time: some came through, and for the rest we improvised. Tools: Miro, Google Maps.
 
 ### Production
-I directed and shot it on one lens. With no scouting, we shot to the shot list and fit in extra ideas whenever a moment opened up: transit, Church Street, the Chrysalis Theatre stage, the CUI Urban Water Lab, the library. When our basketball talent fell through, assistant coach Moustapha Youssouf helped me cast Kevin Toth, the team's star player. That gave the film its climax: a match cut from Kevin on camera to his winning shot in last year's championship. Tools: Sony a7 IV, Sony FE 24–70mm f/2.8 GM II.
+I directed and shot it on one lens. With no in-person scouting, we shot to the shot list and fit in extra ideas whenever a moment opened up: transit, Church Street, the Chrysalis Theatre stage, the CUI Urban Water Lab, the library. When our basketball talent fell through, assistant coach Moustapha Youssouf helped me cast Kevin Toth, the team's star player. That gave the film its climax: a match cut from Kevin on camera to his winning shot in last year's championship. Tools: Sony a7 IV, Sony FE 24–70mm f/2.8 GM II.
 
 ### Post-production
-image: 05.jpg
-image: 06.jpg :: Graded warm, with a vintage film look
 I edited, graded and mixed it, with the edit following the voiceover and music picked from a three-track shortlist. When we were asked to change the audio, we kept the sound design, because it was built around the script and the voiceover. Caroline and I then co-led two :30 cutdowns for Open House. Tools: DaVinci Resolve.
 
-
 ## Impact
+image: 05.jpg
+image: 06.jpg :: Graded warm, with a vintage film look
 28,648 views and 15,906 accounts reached in 20 days · 87.8% of views from non-followers · 233 shares. Instagram collab post with @studentlifetmu and @torontomet, organic, Oct 15, 2026. [See the post on Instagram](https://www.instagram.com/p/DdtwbRli9uj/)
 
 ### What I learned

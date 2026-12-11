@@ -4,8 +4,9 @@ import re
 """Builds the static site into ./site from works.csv + web/<slug>/.
 Run:  python3 build.py   then open site/index.html in a browser.
 Source images in assets/ are never touched."""
-import csv, html, os, re, shutil, sys
+import csv, html, json, os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import planboard  # planning board on a cutting mat: "planboard: <slug>.planboard.json" (2026-12-10)
 import moodboard  # scroll moodboard: "moodboard: <slug>.moodboard.json" in content/<slug>.md (2026-12-10)
 import components  # live HTML diagrams: ":::cards" etc. in content/<slug>.md
 
@@ -59,8 +60,9 @@ e = lambda s: html.escape(s or "", quote=True)
 
 # 2026-12-04: photo pages where every image fills the column width (no 88vh height cap), so portraits and landscapes share one width
 # 2026-12-04: "Selects" is the default home view (two columns; one on phones); "All" shows every work in the normal grid
-SELECTS = {"we-are-the-city", "red", "one-team-one-system", "lor-used-to", "canon-canada", "faculty-series", "method-mortgages"}
-FULLW = {"google", "jack-org", "canon-canada", "lg-g5"}
+SELECTS = {"we-are-the-city", "red", "one-team-one-system", "lor-used-to", "cadillac-canada", "canon-canada", "faculty-series", "method-mortgages"}
+PLACE_BEFORE = [("cadillac-canada", "canon-canada")]  # 2026-12-10: (a, b) = show a right before b on the home page, whatever the date sort says
+FULLW = {"google", "jack-org", "canon-canada", "lg-g5", "recess-market-2024"}
 
 def clean(s):
     s = re.sub(r"\[[^\]]*\]", "", s or "")             # drop [NEED]/[VERIFY] notes
@@ -128,13 +130,18 @@ def load_content(slug):
             if mv: m = mv
             if m:
                 v = (m.group(1), "/shorts/" in url, cap, ratio); vids.append(v)
+                if inrow and cur is None: cur = ["", [], []]; secs.append(cur); blocks.append(("sec", cur))  # 2026-12-10: ~inrow above the first heading opens the top section
                 if inrow and cur is not None:  # consecutive ~inrow videos share one row
                     if cur[2] and cur[2][-1][0] == ["__vid__"]: cur[2][-1][1].append(v)
                     else: cur[2].append((["__vid__"], [v], False))
                 else: blocks.append(("video", v))
                 if full: FULL_VIDS.add(m.group(1))
+        elif line.lower().startswith("archive:") and cur is not None:  # 2026-12-10: "archive: archive/archive.json" -> a grid of BTS photos/videos that opens as a slideshow
+            cur[2].append((["__archive__"], line[8:].strip(), False))
         elif line.lower().startswith("moodboard:"):  # 2026-12-10: full-width scroll section between two sections
             blocks.append(("moodboard", line[10:].strip()))
+        elif line.lower().startswith("planboard:"):  # 2026-12-10: same, the planning board
+            blocks.append(("planboard", line[10:].strip()))
         elif line.strip() == "---":  # start a new row of videos
             blocks.append(("break", None))
         elif line.startswith("## "):
@@ -213,6 +220,9 @@ def end_month(w):  # tiebreak within a year: the last month named in the timelin
     ms = re.findall(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", (w.get("timeline") or "").lower())
     return _MON[ms[-1]] if ms else 0
 works.sort(key=lambda w: (-year_key(w["year"])[0], -year_key(w["year"])[1], -end_month(w), w["title"]))
+for a_, b_ in PLACE_BEFORE:
+    ia_ = next((i for i, w_ in enumerate(works) if w_["slug"] == a_), None); ib_ = next((i for i, w_ in enumerate(works) if w_["slug"] == b_), None)
+    if ia_ is not None and ib_ is not None and ia_ > ib_: works.insert(ib_, works.pop(ia_))
 
 # ---- copy images
 # empty site/ but keep the folder itself, so a running preview server (cd site && python3 -m http.server) keeps serving the fresh build
@@ -239,20 +249,39 @@ for w in works:
         if (g[5] - g[3]) > (g[4] - g[2]): w.setdefault("portrait", set()).add(v[0])
         if v[3]: w.setdefault("native", set()).add(v[0])  # video itself has this shape: crop the still only, never the player
         Image.open(src).convert("RGB").crop(g[2:]).save(os.path.join(dst, f"poster_{v[0]}.jpg"), quality=85)
-    refs = [f for k, b in w["content"][2] if k == "sec" for row, *_ in b[2] for f in row if f not in ("__stats__", "__comp__", "__vid__")]
+    refs = [f for k, b in w["content"][2] if k == "sec" for row, *_ in b[2] for f in row if f not in ("__stats__", "__comp__", "__vid__", "__archive__")]
     refs += [f[:-4] + ".jpg" for f in refs if f.endswith(".mp4")]  # still frame for a looping clip
     refs += [IMG_HOVER[f] for f in refs if f in IMG_HOVER]  # the image revealed on hover
     refs += [IMG_MOBILE[f] for f in refs if f in IMG_MOBILE]  # the phone version
     _md = os.path.join(ROOT, "content", w["slug"] + ".md")
     if os.path.exists(_md): refs += re.findall(r"\bimg:([^\s|]+)", open(_md).read())  # 2026-12-09: images inside :::cards
+    for k_, b_ in w["content"][2]:
+        if k_ == "sec":
+            for row_, cap_, _ in b_[2]:
+                if row_ == ["__archive__"]:
+                    sub_ = os.path.dirname(cap_); shutil.copytree(os.path.join(WEB, w["slug"], sub_), os.path.join(dst, sub_), dirs_exist_ok=True)
     for f in [w["cover"]] + w["images"] + (["loop.mp4"] if w["loop"] else []) + refs:
         shutil.copy2(os.path.join(WEB, w["slug"], f), dst)
     for k, b in w["content"][2]:
         if k == "moodboard": moodboard.copy_images(ROOT, WEB, dst, w["slug"], b)
+        if k == "planboard": planboard.copy_images(ROOT, WEB, dst, w["slug"], b)
     if w["proof"].lower().endswith(".pdf") and "://" not in w["proof"]:
         shutil.copy2(os.path.join(WEB, w["slug"], w["proof"]), dst)
 
+ARC_LB = """<div class="arc-lb" hidden role="dialog" aria-modal="true" aria-label="Archive slideshow"><button type="button" class="arc-x" aria-label="Close">×</button><button type="button" class="arc-p" aria-label="Previous">←</button><figure class="arc-m"></figure><button type="button" class="arc-nx" aria-label="Next">→</button><p class="arc-c"></p></div>
+<script>(function(){var lb=document.querySelector('.arc-lb');if(!lb||lb.dataset.on)return;lb.dataset.on=1;var ts=[].slice.call(document.querySelectorAll('.arc-t')),m=lb.querySelector('.arc-m'),c=lb.querySelector('.arc-c'),i=0,x0=null;
+function show(n){i=(n+ts.length)%ts.length;var t=ts[i],s=t.getAttribute('data-src');m.innerHTML=t.getAttribute('data-kind')=='v'?'<video src="'+s+'" poster="'+t.getAttribute('data-poster')+'" controls autoplay muted loop playsinline></video>':'<img src="'+s+'" alt="">';c.textContent=(i+1)+' / '+ts.length+(t.getAttribute('data-cap')?' · '+t.getAttribute('data-cap'):'');}
+function open(n){lb.hidden=false;document.documentElement.style.overflow='hidden';show(n);lb.querySelector('.arc-x').focus();}
+function close(){lb.hidden=true;m.innerHTML='';document.documentElement.style.overflow='';ts[i].focus();}
+ts.forEach(function(t,n){t.addEventListener('click',function(){open(n);});});
+lb.querySelector('.arc-x').onclick=close;lb.querySelector('.arc-p').onclick=function(){show(i-1);};lb.querySelector('.arc-nx').onclick=function(){show(i+1);};
+lb.addEventListener('click',function(ev){if(ev.target===lb)close();});
+document.addEventListener('keydown',function(ev){if(lb.hidden)return;if(ev.key=='Escape')close();if(ev.key=='ArrowLeft')show(i-1);if(ev.key=='ArrowRight')show(i+1);});
+lb.addEventListener('touchstart',function(ev){x0=ev.touches[0].clientX;},{passive:true});lb.addEventListener('touchend',function(ev){if(x0===null)return;var dx=ev.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(i+(dx<0?1:-1));x0=null;});})();</script>"""
+
 CSS = r"""
+/* 2026-12-10: archive grid + slideshow */.arc{width:min(70vw,1100px)}.arc-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.arc-t{position:relative;display:block;padding:0;border:0;background:var(--line);cursor:zoom-in;aspect-ratio:1/1;overflow:hidden}.arc-t img{width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;display:block;transition:transform .3s}.arc-t:hover img{transform:scale(1.04)}.arc-play{position:absolute;left:8px;bottom:6px;color:#fff;font-size:13px;text-shadow:0 1px 4px rgba(0,0,0,.6)}.arc-n{margin:10px 0 0;color:var(--muted)}@media(max-width:900px){.arc-g{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:640px){.arc{width:100%}.arc-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}}
+.arc-lb{position:fixed;inset:0;z-index:100;background:rgba(10,10,12,.94);display:flex;align-items:center;justify-content:center;padding:56px 72px}.arc-lb[hidden]{display:none}.arc-m{margin:0;max-width:100%;max-height:100%;display:flex}.arc-m img,.arc-m video{max-width:calc(100vw - 144px);max-height:calc(100vh - 120px);width:auto;height:auto;display:block}.arc-lb button{position:absolute;background:none;border:0;color:#fff;font-size:28px;line-height:1;padding:12px;cursor:pointer}.arc-x{top:8px;right:12px}.arc-p{left:8px;top:50%;transform:translateY(-50%)}.arc-nx{right:8px;top:50%;transform:translateY(-50%)}.arc-c{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#ddd;margin:0;font-size:14px}@media(max-width:640px){.arc-lb{padding:48px 8px}.arc-m img,.arc-m video{max-width:calc(100vw - 16px);max-height:calc(100vh - 110px)}.arc-p,.arc-nx{top:auto;bottom:36px;transform:none}}
 :root{--bg:#ebe3d4;--surface:#f3ede2;--ink:#17181c;--muted:#5d606a;--line:#d6ccba;--accent:#005dcc;
 --mono:"Geist",ui-sans-serif,system-ui,Menlo,Consolas,monospace;--gut:16px;--ls:-.04em;color-scheme:light}
 @media(max-width:640px){:root{--gut:8px}}
@@ -404,7 +433,7 @@ footer{margin-top:40px;color:var(--muted);display:flex;justify-content:space-bet
 .stack>.sec+.sec:not(.rest){margin-top:calc(clamp(32px,4vw,56px) - var(--sg))}
 .stack>.sec.lede{align-self:start}.stack>.sec.lede+*{margin-top:calc(36px - var(--sg));align-self:start} /* 2026-12-08: a negative margin-bottom here stretched the lede in the grid and left a ~100px gap */.stack>.picset+.sec.rest{margin-top:calc(36px - var(--sg))}.stack>.picset:has(>.c)+.sec{margin-top:calc(36px - var(--sg));align-self:start} /* 2026-12-08: text after a card/diagram block sits as close as the text above it */
 .stack img{display:block;width:100%;height:auto;max-height:88vh;object-fit:contain}
-.stack.fullw img{max-height:none}
+.stack.fullw img{max-height:none}.stack.fullw .pic .row>:only-child{flex:1 1 auto!important} /* 2026-12-10: a lone portrait fills the column on full-width pages (flex-grow under 1 left it at ~67%) */
 @media(max-width:640px){.stack figure{width:100%}}
 .vid{position:relative}
 .vid .vframe{position:relative;width:100%;overflow:hidden;background:#000}
@@ -431,7 +460,7 @@ footer{margin-top:40px;color:var(--muted);display:flex;justify-content:space-bet
 .pic.inset{padding:clamp(24px,6vw,96px) clamp(24px,8vw,140px)}
 .pic figcaption{margin-top:8px;color:var(--muted)}
 .pstat{width:min(70vw,1100px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px var(--gut);align-items:stretch}
-.pstat .pic{width:auto!important;margin:0}.pstat .pic .row>*{flex:1 1 auto!important}
+.pstat.pvid .shorts{width:auto;margin:0}.pstat.pvid{align-items:center}.pstat .pic{width:auto!important;margin:0}.pstat .pic .row>*{flex:1 1 auto!important}
 .stats{margin:0;padding-left:clamp(16px,3.5vw,48px);display:flex;flex-direction:column;justify-content:flex-start}
 .stats>div{border-top:1px solid var(--line);padding:clamp(20px,2.6vw,36px) 0 clamp(28px,3.4vw,48px)}
 .stats dt{font-size:clamp(40px,5.2vw,76px);line-height:.9;letter-spacing:-.06em;font-weight:400;color:var(--ink)}
@@ -653,7 +682,7 @@ shutil.copy2(os.path.join(WEB, "_site", SITE["photo"]), os.path.join(OUT, "img",
 open(os.path.join(OUT, "index.html"), "w").write(index)
 os.makedirs(os.path.join(OUT, "about"), exist_ok=True)
 open(os.path.join(OUT, "about", "index.html"), "w").write(about_page)
-open(os.path.join(OUT, "assets", "style.css"), "w").write(CSS + components.CSS + moodboard.CSS)
+open(os.path.join(OUT, "assets", "style.css"), "w").write(CSS + components.CSS + moodboard.CSS + planboard.CSS)
 # ---- browser icon (2026-12-07): the dot ring, dots enlarged (r 19.5 -> 30) so they survive at 16px
 FAV_R = 32  # bigger dots on a tighter ring than the header mark, so they read at 16px
 FAV_DOTS = [(150 + 116 * math.sin(i * math.pi / 4), 150 - 116 * math.cos(i * math.pi / 4)) for i in range(8)]
@@ -674,6 +703,7 @@ _fav_png(32).save(os.path.join(OUT, "favicon-32.png"))
 _fav_png(180, bg=(235, 227, 212, 255), pad=0.16).save(os.path.join(OUT, "apple-touch-icon.png"))
 open(os.path.join(OUT, "assets", "app.js"), "w").write(JS)
 open(os.path.join(OUT, "assets", "moodboard.js"), "w").write(moodboard.JS)
+open(os.path.join(OUT, "assets", "planboard.js"), "w").write(planboard.JS)
 
 # ---- project pages
 for i, w in enumerate(works):
@@ -729,31 +759,47 @@ for i, w in enumerate(works):
         if k == "video": pend.append(x); continue
         if k == "break": blocks += vrow(pend); pend = []; continue
         blocks += vrow(pend); pend = []
-        if k == "moodboard":  # full width, so it sits between two .stack columns
-            blocks += '</div>' + moodboard.render(ROOT, w["slug"], x) + f'<div class="stack{" fullw" if w["slug"] in FULLW else ""}">'; continue
+        if k in ("moodboard", "planboard"):  # full width, so it sits between two .stack columns
+            blocks += '</div>' + (moodboard if k == "moodboard" else planboard).render(ROOT, w["slug"], x) + f'<div class="stack{" fullw" if w["slug"] in FULLW else ""}">'; continue
         if si > 0: blocks += "".join(items[(si-1)*per:si*per])
         if len(x) > 2 and x[2]:
             from PIL import Image as _I
             # Diagram sections read text-first: heading + first paragraph above the component, the rest below.
             # Sections that open with images (artefacts) keep image-first.
-            textfirst = x[2][0][0] in (["__comp__"], ["__vid__"])  # an ~inrow video first also reads text-first
+            textfirst = x[2][0][0] in (["__comp__"], ["__vid__"], ["__archive__"])  # an ~inrow video (or an archive grid) first also reads text-first
             textfirst = textfirst or (x[2][0][0] == ["__stats__"] and x[2][0][2] in ("under", "after"))
             rest_html = x[1]
             if textfirst:
                 m_ = re.match(r"\s*(<(p|ul|ol)\b[^>]*>.*?</\2>)(.*)$", x[1], re.S)
                 lede_html, rest_html = (m_.group(1), m_.group(3)) if m_ else (x[1], "")
                 if x[2][0][0] == ["__stats__"] and x[2][0][2] == "after": lede_html, rest_html = x[1], ""
-                blocks += f'<section class="sec lede"><h2>{e(x[0])}</h2><div class="body">{lede_html}</div></section>'
+                if x[0] or lede_html.strip(): blocks += f'<section class="sec lede"><h2>{e(x[0])}</h2><div class="body">{lede_html}</div></section>'
             blocks += '<div class="picset">'
             rows_ = list(x[2])
             for ri, (row, cap, inset) in enumerate(rows_):
+                if row == ["__archive__"]:
+                    items_ = json.load(open(os.path.join(WEB, w["slug"], cap)))
+                    base_ = f'../../img/{w["slug"]}/{os.path.dirname(cap)}/'
+                    cells_ = ""; PLAY_ = '<span class="arc-play" aria-hidden="true">▶</span>'
+                    for ai_, it_ in enumerate(items_):
+                        isv_ = it_["f"].endswith(".mp4"); th_ = base_ + (it_.get("poster") or it_["f"])
+                        cells_ += (f'<button type="button" class="arc-t" data-i="{ai_}" data-src="{e(base_ + it_["f"])}" data-kind="{"v" if isv_ else "i"}" data-poster="{e(th_)}" data-cap="{e(it_.get("cap", ""))}" aria-label="Open {e(it_.get("cap", "image"))}">'
+                                   f'<img src="{e(th_)}" alt="" loading="lazy">{PLAY_ if isv_ else ""}</button>')
+                    blocks += f'<div class="arc"><div class="arc-g">{cells_}</div><p class="arc-n">{len(items_)} photos and clips · click to open</p></div>' + ARC_LB
+                    continue
                 if row == ["__comp__"]:
                     blocks += components.render(*cap); continue
                 if row == ["__vid__"]:
+                    # 2026-12-10: one video followed by a stats line -> the stats sit beside it (like a single image)
+                    if len(cap) == 1 and ri + 1 < len(rows_) and rows_[ri+1][0] == ["__stats__"]:
+                        items_ = [t.split("=", 1) for t in rows_[ri+1][1].split("|") if "=" in t]
+                        dl_ = "".join(f'<div><dt>{e(n.strip())}</dt><dd>{e(l.strip())}</dd></div>' for n, l in items_)
+                        blocks += f'<div class="pstat pvid">{vrow(cap)}<dl class="stats">{dl_}</dl></div>'; continue
                     blocks += vrow(cap); continue
                 if row == ["__stats__"]:
                     # beside a single image above it (handled there); otherwise a full-width strip
                     if ri > 0 and rows_[ri-1][0] not in (["__stats__"], ["__comp__"], ["__vid__"]) and len(rows_[ri-1][0]) == 1: continue
+                    if ri > 0 and rows_[ri-1][0] == ["__vid__"] and len(rows_[ri-1][1]) == 1: continue  # drawn beside that video
                     items_ = [t.split("=", 1) for t in cap.split("|") if "=" in t]
                     blocks += '<dl class="stats strip">' + "".join(f'<div><dt>{e(n.strip())}</dt><dd>{e(l.strip())}</dd></div>' for n, l in items_) + '</dl>'
                     continue
@@ -796,7 +842,9 @@ for i, w in enumerate(works):
                 if rest_html.strip(): blocks += f'<section class="sec rest{" two" if nwords > 70 else ""}"><h2></h2><div class="body">{grp(rest_html) if nwords > 70 else rest_html}</div></section>'
             elif x[0] or x[1].strip(): blocks += f'<section class="sec{" two" if nwords > 70 else ""}"><h2>{e(x[0])}</h2><div class="body">{grp(x[1]) if nwords > 70 else x[1]}</div></section>'
         else:
-            blocks += f'<section class="sec"><h2>{e(x[0])}</h2><div class="body">{x[1]}</div></section>'
+            # 2026-12-10: a text-only section with ### subheads keeps the two-column layout (We are the city: Process)
+            nw_ = len(re.sub(r"<[^>]+>", " ", x[1]).split()); two_ = "<h3" in x[1] and nw_ > 70
+            blocks += f'<section class="sec{" two" if two_ else ""}"><h2>{e(x[0])}</h2><div class="body">{grp(x[1]) if two_ else x[1]}</div></section>'
         si += 1
     blocks += vrow(pend)
     blocks += "".join(items[(si-1)*per:] if si else items)

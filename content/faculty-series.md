@@ -1,5 +1,5 @@
 stats: 42 = videos across six faculties and two recruitment cycles | 1.8× = shares per view vs ChooseTMU's other Reels, both series | 2.2× = shares on student-led videos vs faculty overviews, Series II
-image: fs_gcm.jpg :: Series II: a Graphic Communications Management student and her instructor, with the packaging they made
+image: fs_gcm.jpg :: Series II: a Graphic Communications Management student and her instructor
 image: fs_history_eq.jpg | fs_philosophy_eq.jpg | fs_archsci_eq.jpg
 image: 01.jpg
 

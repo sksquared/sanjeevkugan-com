@@ -1,0 +1,33 @@
+{
+  "steps": [["3. Film plan", "Turning the storyboard into shoot days"], ["4. Wardrobe", "A look for each student, from the call sheets"]],
+  "switch": 3.8,
+  "board": "bg_green_v1.webp",
+  "ratio": 1.4965986394557824,
+  "font": "permanent-marker.woff2",
+  "items": [
+    {"tape": "Storyboard", "x": 20, "y": 8, "w": 24, "r": -2, "t": 0},
+    {"img": "storyboard.jpg", "alt": "Storyboard, 13 frames", "x": 27, "y": 23, "w": 48, "r": 0, "t": 0.35},
+    {"img": "map.webp", "alt": "Location scout, mapped in Google Maps", "x": 51, "y": 29, "w": 15, "r": 3, "t": 0.9, "photo": 1},
+    {"tape": "Locations", "x": 52, "y": 14.5, "w": 15, "r": 4, "t": 1.05, "small": 1},
+    {"tape": "Film plan + call sheets", "x": 25, "y": 45, "w": 40, "r": 1.5, "t": 1.5},
+    {"img": "plan-1.webp", "alt": "Film plan, page 1", "x": 9.5, "y": 70, "w": 14.5, "r": -3, "t": 1.8},
+    {"img": "plan-2.webp", "alt": "Film plan, page 2", "x": 20, "y": 72, "w": 14.5, "r": 2, "t": 2.1},
+    {"img": "call_jay-1.webp", "alt": "Call sheet, day 1, Jay", "x": 30.5, "y": 69, "w": 14.5, "r": -1.5, "t": 2.4},
+    {"img": "call_edie-1.webp", "alt": "Call sheet, day 2, Edie", "x": 41, "y": 72, "w": 14.5, "r": 1.5, "t": 2.7},
+    {"img": "call_kevin-1.webp", "alt": "Call sheet, day 3, Kevin", "x": 51.5, "y": 70, "w": 14.5, "r": -1, "t": 3},
+    {"tape": "Wardrobe", "x": 79, "y": 8, "w": 22, "r": -1.5, "t": 3.9},
+    {"img": "w_sci_0.webp", "alt": "Wardrobe reference for Jay · Science", "x": 67.2, "y": 30.4, "w": 9.6, "r": -1.3, "t": 4.3, "photo": 1},
+    {"tape": "Jay", "x": 67.2, "y": 18.9, "w": 7.5, "r": -4, "t": 4.3999999999999995, "small": 1},
+    {"img": "w_sci_3.webp", "alt": "Wardrobe reference for Jay · Science", "x": 69.2, "y": 53.8, "w": 9.6, "r": 1.95, "t": 4.5, "photo": 1},
+    {"img": "w_sci_7.webp", "alt": "Wardrobe reference for Jay · Science", "x": 67.6, "y": 76.2, "w": 9.6, "r": -0.65, "t": 4.7, "photo": 1},
+    {"img": "w_perf_2.webp", "alt": "Wardrobe reference for Edie · Performance", "x": 77.9, "y": 31.9, "w": 9.6, "r": 1.3, "t": 4.9, "photo": 1},
+    {"tape": "Edie", "x": 77.9, "y": 20.4, "w": 7.5, "r": 3, "t": 4.999999999999999, "small": 1},
+    {"img": "w_perf_5.webp", "alt": "Wardrobe reference for Edie · Performance", "x": 80.3, "y": 55.6, "w": 9.6, "r": 2.6, "t": 5.1, "photo": 1},
+    {"img": "w_perf_8.webp", "alt": "Wardrobe reference for Edie · Performance", "x": 81.1, "y": 79.5, "w": 9.6, "r": -2.6, "t": 5.3, "photo": 1},
+    {"img": "w_ath_0.webp", "alt": "Wardrobe reference for Kevin · Athlete", "x": 88.6, "y": 30.7, "w": 9.6, "r": -1.95, "t": 5.5, "photo": 1},
+    {"tape": "Kevin", "x": 88.6, "y": 19.2, "w": 7.5, "r": -2, "t": 5.6, "small": 1},
+    {"img": "w_ath_2.webp", "alt": "Wardrobe reference for Kevin · Athlete", "x": 93, "y": 56.2, "w": 9.6, "r": -3.9, "t": 5.7, "photo": 1},
+    {"img": "w_ath_5.webp", "alt": "Wardrobe reference for Kevin · Athlete", "x": 89.8, "y": 77.1, "w": 9.6, "r": 3.25, "t": 5.9, "photo": 1}
+  ],
+  "mobile": {"board": "bg_green_v1_portrait.webp", "ratio": 0.55, "layout": [[27, 4.2, 44, -2], [45, 11, 84, 0], [79, 17.5, 28, 3], [79, 9.2, 28, 4], [47, 29.5, 66, 1.5], [14, 40.5, 23, -3], [32, 41.5, 23, 2], [50, 40, 23, -1.5], [68, 41.5, 23, 1.5], [86, 40.5, 23, -1], [50, 52.5, 40, -1.5], [18.2, 64.9, 17, 2.4000000000000004], [20, 57.5, 15, -4], [21.35, 77.95, 17, -1.6], [19.1, 89.2, 17, -3.2], [51.35, 65.95, 17, -1.6], [50, 57.5, 15, 3], [49.1, 77.2, 17, -3.2], [48.2, 88.9, 17, 2.4000000000000004], [79.1, 65.2, 17, -3.2], [80, 57.5, 15, -2], [78.2, 76.9, 17, 2.4000000000000004], [81.35, 89.95, 17, -1.6]]}
+}
