@@ -58,9 +58,20 @@ def render(name, lines):
     cap = ""
     if lines and lines[-1].lower().startswith("caption:"): cap = lines.pop()[8:].strip()
     if name == "rule": return '<hr class="c-rule">'  # 2026-12-08: a divider between two blocks in one section
-    fn = {"cards": cards, "compare": compare, "flow": flow, "steps": steps, "calendar": calendar, "org": org, "loop": loop, "swatches": swatches}.get(name)
+    fn = {"kit": kit, "cards": cards, "compare": compare, "flow": flow, "steps": steps, "calendar": calendar, "org": org, "loop": loop, "swatches": swatches}.get(name)
     if not fn: return f"<!-- unknown component {e(name)} -->"
     return f'<figure class="c c--{name}">{fn(lines)}' + (f'<figcaption>{inline(cap)}</figcaption>' if cap else "") + "</figure>"
+
+def kit(lines):
+    """2026-12-14: a horizontal row of product cut-outs (transparent PNGs), bottoms aligned, name + note under each.
+    One item per line:  img:file.png | Name | note"""
+    out = ""
+    for l in lines:
+        p = split(l); f = p.pop(0)[4:].strip() if p and p[0].startswith("img:") else ""
+        name, note = (p + ["", ""])[:2]
+        out += (f'<div class="c-kit-i"><div class="c-kit-ph"><img src="{e(IMG + f)}" alt="{e(name)}" loading="lazy"></div>'
+                f'<p class="c-kit-n">{inline(name)}</p>' + (f'<p class="c-kit-s">{inline(note)}</p>' if note else "") + '</div>')
+    return f'<div class="c-kit" style="--n:{len(lines)}">{out}</div>'
 
 def cards(lines):
     groups = take_groups(lines)
@@ -178,6 +189,7 @@ def swatches(lines):
     return f'<ul class="c-swatches" style="--n:{len(lines)}">{out}</ul>'
 
 CSS = r"""
+/* 2026-12-14: :::kit, a product row */.c-kit{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:24px;align-items:end}.c-kit-ph{height:100px;display:flex;align-items:flex-end;justify-content:center}.c-kit-ph img{max-height:100%!important;max-width:100%;width:auto!important;height:auto;object-fit:contain;display:block}.c-kit-n{margin:14px 0 0;text-align:center;color:var(--ink)}.c-kit-s{margin:2px 0 0;text-align:center;color:var(--muted);font-size:.9em}@container (max-width:640px){.c-kit{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}.c-kit-ph{height:75px}}
 /* ---- live diagram components (components.py) ---- */
 .c{margin:0;width:min(70vw,1100px);container-type:inline-size;--c-r:12px;--c-gap:16px;--c-pad:28px;--c-card:#fff;--c-cardline:color-mix(in srgb,var(--line) 70%,transparent)}
 :root[data-theme=dark] .c{--c-card:var(--surface);--c-cardline:var(--line)}

@@ -28,13 +28,13 @@ Table fees or tickets would have covered costs and shut out the artists the mark
 
 ## The team
 :::cards
-Brand + web | Started by me, finished by Leanne. | I led early brand development and handed it to Leanne, who took it through to the final branding and the website.
-Artists | Curated by Shanik. | Shanik curated the artists and shot their promotional portraits for the site and print.
 Partners | Pitched by me. | I pitched and secured every in-kind partner.
 Film + photo | Shot by me. | I shot the night in photo and video; Shanik edited the film.
+Brand + web | Started by me, finished by Leanne. | I led early brand development and handed it to Leanne, who took it through to the final branding and the website.
+Artists | Curated by Shanik. | Shanik curated the artists and shot their promotional portraits for the site and print.
 :::
 image: 05.jpg
-Five of us ran it: Shanik, Celeste, Leanne, Radha and me. Each of us took the part we cared most about, and the night was better for it.
+I was one of five who ran it, with Shanik, Celeste, Leanne and Radha: I brought in the partners, started the brand and shot the night. Each of us took the part we cared most about, and the night was better for it.
 
 ## Result
 One free night, 500+ guests, 17+ artists and $0 cost to anyone who showed or came. The biggest lesson was the power of asking for help when we needed it most: a community is best built with the community.

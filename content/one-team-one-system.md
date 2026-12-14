@@ -12,7 +12,7 @@ Student Communications | OVPS · 2022
   - Design | 2 | graphic design
   - Student creatives | up to 7 | each term
 :::
-In 2022, TMU brought its marketing, communications and CRM teams together under OVPS as one unit: Student Communications. A colleague and I moved into Content Strategy, which now held the social team for both ChooseTMU and StudentLifeTMU and the graphic design team: four in social, two designers, and up to seven student creatives each term.
+In 2022, Toronto Metropolitan University (TMU) brought its marketing, communications and CRM teams together under the Office of the Vice-Provost, Students (OVPS) as one unit: Student Communications. A colleague and I moved into Content Strategy, which now held the social team for both ChooseTMU and StudentLifeTMU and the graphic design team: four in social, two designers, and up to seven student creatives each term.
 
 On paper we were one team. In practice we were still working like several. Each group arrived with its own Slack, its own Asana and its own shared drives. The two Instagram channels looked like two different schools, even though ChooseTMU hands its admitted students to StudentLifeTMU every spring and summer.
 
@@ -57,7 +57,7 @@ Tue | Choose: IG Reel: OUF highlights | SL: IG Reel: Where I'm From | Email: Day
 Wed | Choose: IG Graphic: Find Your Program promo | SL: IG Stories: room booking reel to stories
 Thu | SL: IG Reel: How to get help | SL: TikTok: When your shoelace is untied
 Fri | Choose: IG Story: OUF Promo | SL: IG Memes: Spooky Season
-caption: Work. One Asana calendar for both channels and email, with tasks named like files: "[SL] IG Reel: How to get help". A week, redrawn.
+caption: Work. One Asana calendar for both channels and email, with tasks named like files: "[SL] IG Reel: How to get help". A week, redrawn. OUF is the Ontario Universities' Fair.
 :::
 Three changes, each small on its own: one drive, one naming rule, one calendar. Together they meant anyone could pick up a teammate's project.
 

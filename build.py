@@ -28,6 +28,7 @@ SITE = {
     # "email" removed 2026-12-08: Sanjeev doesn't want it public. Contact is LinkedIn + Instagram.
     "linkedin": "https://www.linkedin.com/in/sanjeevkugan/",
     "instagram": "https://www.instagram.com/sksquared/",
+    "arena": "https://www.are.na/sanjeev-kugan",
     "clients": ["Google", "Cadillac", "Canon", "LG", "Levi's", "jack.org", "JAYU", "Juno College", "ALAS"],
     "photo": "about_sanjeev_v2.jpg",
     "photo_credit": ("Emmanuel Adarkwah", "https://www.instagram.com/mannydark/"),
@@ -47,7 +48,7 @@ SITE = {
     "recognition": [("2025 · Circle of Excellence Gold (Video)", "https://www.case.org/awards/circle-excellence/2025/estellas-tmu-breakthrough"), ("2017 · 150 Stories", "https://arts.lgontario.ca/canada150/"), ("2015 · SSHRC Top 25", "https://www.youtube.com/watch?v=6nmKfiIToi8&list=PLww1dvjSoO4OUlyHJtogMTDsOCi-G4iq-&index=25"), ("2014 · blogTO, 15 urban explorers from Toronto to follow on Instagram", "https://www.blogto.com/city/2014/08/15_urban_explorers_from_toronto_to_follow_on_instagram/"), ("2014 · TamilCulture, Meet a Tamil urban explorer", "https://tamilculture.com/meet-a-tamil-urban-explorer"), "2011 · Slaight Business Plan Competition, $25K"],
 }
 # Display name of the client in captions (works.csv keeps the org of record)
-CLIENT = {"red": "RE&D", "method-mortgages": "Method Mortgages", "google": "Google",
+CLIENT = {"we-are-the-city": "Toronto Metropolitan University", "faculty-series": "Toronto Metropolitan University", "one-team-one-system": "Toronto Metropolitan University", "red": "RE&D", "method-mortgages": "Method Mortgages", "google": "Google",
           "valifi": "Valifi", "canon-canada": "Canon Canada", "lg-g5": "LG Canada", "cadillac-canada": "Cadillac Canada",
           "jack-org": "jack.org"}
 # Project page top bar: when the title already names the client, show the campaign name here instead (or nothing)
@@ -311,7 +312,7 @@ a:hover{color:var(--accent)}
 @keyframes spin{from{transform:rotate(-180deg)}to{transform:rotate(0)}}
 @keyframes spin2{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.brand .mark,.brand:hover .mark,.brand>span{animation:none}}
-.nav{display:flex;align-items:center;gap:28px;font-size:15px}.nav a{text-decoration:none}
+.nav{display:flex;align-items:center;gap:28px;font-size:15px}.nav a{text-decoration:none}.nav .socs{display:inline-flex;align-items:center;gap:14px}.nav a.soc{display:inline-flex;color:var(--ink);line-height:0}.nav a.soc:hover{color:var(--accent)}@media(max-width:480px){.nav .socs{gap:10px}.nav a.soc svg{width:17px;height:17px}}
 .hero{margin-top:clamp(72px,13.5vw,164px);max-width:290px}
 .hero p{font-size:15px;line-height:1.35;font-weight:400;color:var(--ink);margin:0}
 .hero .sub{margin-bottom:18px;color:var(--muted)}
@@ -602,10 +603,17 @@ def head(title, depth):
 <link rel="icon" href="{up}favicon.svg" type="image/svg+xml"><link rel="icon" href="{up}favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
 <link rel="stylesheet" href="{up}assets/style.css"><script src="{up}assets/app.js"></script></head><body>"""
 
+IC_IG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>'
+IC_LI = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="currentColor"/><path d="M7.2 10v7M7.2 7.2v.01M11 17v-7M11 13.2c0-1.9 1.2-3.2 2.9-3.2 1.6 0 2.6 1.1 2.6 3V17" fill="none" stroke="var(--bg)" stroke-width="1.9" stroke-linecap="round"/></svg>'
+IC_AR = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5v17M4.6 7.75l14.8 8.5M4.6 16.25l14.8-8.5"/></svg>'
+
 def navlinks(up, cur):
-    items = [("Work", f"{up}index.html"), ("About", f"{up}about/index.html"), ("Contact", f"{up}about/index.html#contact" if cur != "home" else "#contact")]
+    items = [("Work", f"{up}index.html"), ("About", f"{up}about/index.html")]
     out = "".join(f'<a href="{h}"' + (' aria-current="page"' if n.lower() == cur or (n == "Work" and cur == "home") else '') + f'>{n}</a>' for n, h in items)
-    return f'<nav class="nav" aria-label="Site">{out}<button type="button" class="theme" aria-label="Dark mode" aria-pressed="false">{SUN}</button></nav>'
+    # 2026-12-13: "Contact" replaced by social icons (Tyler's feedback: make reaching out the obvious next step)
+    soc = "".join(f'<a class="soc" href="{e(u)}" target="_blank" rel="noopener" aria-label="{l}" title="{l}">{ic}</a>' for l, u, ic in
+                  (("Instagram", SITE["instagram"], IC_IG), ("LinkedIn", SITE["linkedin"], IC_LI), ("Are.na", SITE["arena"], IC_AR)))
+    return f'<nav class="nav" aria-label="Site">{out}<span class="socs">{soc}</span><button type="button" class="theme" aria-label="Dark mode" aria-pressed="false">{SUN}</button></nav>'
 
 def footer():
     return f"""<footer><span>© {e(SITE['name'])}</span></footer>"""
@@ -647,7 +655,7 @@ index = head(SITE["name"], 0) + f"""
 <section id="overview" class="grid single">{cards}</section>
 <section id="list" hidden><table class="list"><thead><tr><th>Title</th><th class="hide-s">Client</th><th class="hide-s">Category</th><th>Year</th></tr></thead><tbody>{rowsx}</tbody></table></section>
 <section class="info" id="contact"><h2>Contact</h2><div class="links">
- <a href="{e(SITE['linkedin'])}">LinkedIn ↗</a><a href="{e(SITE['instagram'])}">Instagram ↗</a>
+ <a href="{e(SITE['linkedin'])}">LinkedIn ↗</a><a href="{e(SITE['instagram'])}">Instagram ↗</a><a href="{e(SITE['arena'])}">Are.na ↗</a>
 </div></section>
 </main>
 {footer()}
@@ -663,7 +671,7 @@ ABOUT_HTML = f"""<section class="info" id="about"><h2>About</h2><div class="abou
 """
 EXP_HTML = f"""<section class="info" id="experience"><h2>Experience</h2><div><ul class="exp">{"".join(f"<li><span>{e(r)}</span><span>{e(org)}</span><span>{e(y)}</span></li>" for r, org, y in SITE['experience'])}</ul></div></section><section class="info" id="education"><h2>Education</h2><div><ul class="exp">{"".join(f"<li><span>{e(r)}</span><span>{e(org)}</span><span>{e(y)}</span></li>" for r, org, y in SITE['education'])}</ul></div></section>"""
 CONTACT_HTML = f"""<section class="info" id="contact"><h2>Contact</h2><div class="links">
- <a href="{e(SITE['linkedin'])}">LinkedIn ↗</a><a href="{e(SITE['instagram'])}">Instagram ↗</a>
+ <a href="{e(SITE['linkedin'])}">LinkedIn ↗</a><a href="{e(SITE['instagram'])}">Instagram ↗</a><a href="{e(SITE['arena'])}">Are.na ↗</a>
 </div></section>"""
 about_page = head(f"About · {SITE['name']}", 1) + f"""
 <div class="wrap">
@@ -806,7 +814,7 @@ for i, w in enumerate(works):
                 nxt_ = ri + 1 < len(rows_) and rows_[ri+1][0] == ["__stats__"]
                 stats_ = rows_[ri+1][1] if nxt_ and len(row) == 1 else ""
                 cells = ""
-                lnk_ = next((f' · <a href="{e(IMG_LINKS[f])}" target="_blank" rel="noopener">{"Open the PDF" if IMG_LINKS[f].lower().endswith(".pdf") else "Watch on Instagram"} ↗</a>' for f in row if f in IMG_LINKS), "")
+                lnk_ = next((f' · <a href="{e(IMG_LINKS[f])}" target="_blank" rel="noopener">{"Open the PDF" if IMG_LINKS[f].lower().endswith(".pdf") else ("Watch on Instagram" if "/reel/" in IMG_LINKS[f] or w["slug"] != "canon-canada" else "View on Instagram")} ↗</a>' for f in row if f in IMG_LINKS), "")
                 for f in row:
                     still = f[:-4] + ".jpg" if f.endswith(".mp4") else f
                     iw, ih = _I.open(os.path.join(WEB, w["slug"], still)).size

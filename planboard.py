@@ -8,8 +8,9 @@ One per page. Images and the marker font live in web/<slug>/planboard/. The json
   items   in the order they land. x, y = centre in % of the mat; w = width in %; r = tilt in degrees;
           t = when it lands, in seconds of the sequence (spread over the scroll)
           img + alt = a paper or photo (photo = 1 adds a white print border); tape = a tape title (small = 1 for a name tape)
-  mobile  phones (640px and under): an upright mat (board, ratio) and layout = [x, y, w, r] for each item, in the same orderOn phones (640px and under) it isn't pinned: the board scrolls like a picture and plays by itself, once,
-when it's mostly on screen (about 5 s). Laptops and tablets: pinned, and the scroll drives it both ways.
+  mobile  phones (640px and under): an upright mat (board, ratio) and layout = [x, y, w, r] for each item, in the same orderOn phones (640px and under) it pins for one extra screen of scrolling and lands in three moves (storyboard + map,
+film plan + call sheets, wardrobe). It plays once: scrolling back up doesn't take it apart.
+  mobile.groups = the two times (s) that split items into those three groups, by each item's t. Laptops and tablets: pinned, and the scroll drives it both ways.
 Reduced motion: shows the finished board with no pinned scroll. Without JavaScript the section is hidden."""
 import json, os, shutil
 
@@ -36,7 +37,8 @@ def render(root, slug, name, up="../../"):
 CSS = r"""
 /* planning board */
 .pb{position:relative;height:440vh;height:440svh;margin:clamp(40px,8vw,120px) 0}
-.pb.free{height:auto}.pb.free .pb-pin{position:static;height:auto;padding-top:0}
+.pb-grp{position:absolute;inset:0;opacity:0;transform-origin:50% 50%}
+.pb.short{height:200vh;height:200svh}
 .pb-pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--pbtop,72px) 16px 16px}
 .pb-cap{margin:0 0 16px;text-align:center;line-height:1.35;min-height:2.7em}
 .pb-cap span{display:block;color:var(--muted)}
@@ -63,41 +65,51 @@ const its=D.items.map((o,i)=>{const f=document.createElement(o.tape?'div':'figur
   f.className='pb-it'+(o.photo?' photo':'')+(o.tape?' pb-tape':'')+(o.small?' small':'');
   if(o.tape)f.textContent=o.tape;else{const m=new Image;m.alt=o.alt;m.dataset.src=DIR+o.img;f.append(m)}
   f.style.zIndex=o.tape?200+i:10+i;mat.append(f);return{o,f,i}});
-let tall=null;
+let tall=null;const groups=[0,1,2].map(()=>{const g=document.createElement('div');g.className='pb-grp';return g});
 function place(){  // phones get the upright mat and its own layout
   const t=!!D.mobile&&innerWidth<=640;if(t===tall)return;tall=t;mat.classList.toggle('tall',t);
   its.forEach(it=>{const{o,f,i}=it;it.k=-1;const[x,y,w,r]=t?D.mobile.layout[i]:[o.x,o.y,o.w,o.r];o.R=r;Object.assign(f.style,{left:x-w/2+'%',top:y+'%',width:w+'%'})});
+  // phones: each item sits in its group, already in its final pose; only the 3 groups animate
+  const cut=(D.mobile&&D.mobile.groups)||[1.4,3.5];
+  if(t){groups.forEach(g=>mat.append(g));its.forEach(it=>{const{o,f}=it;it.g=o.t<cut[0]?0:o.t<cut[1]?1:2;groups[it.g].append(f);
+      f.style.visibility='visible';f.style.opacity=1;f.style.transform=`rotate(${o.R}deg)`})}
+  else{its.forEach(it=>{mat.append(it.f);it.k=-1});groups.forEach(g=>g.remove())}
+  groups.forEach(g=>g.k=-1)
   if(loaded)mat.style.backgroundImage=`url("${DIR+(t?D.mobile.board:D.board)}")`}
 let loaded=false;
 function layout(){
   const head=document.querySelector('.sticky'),top=(head?head.offsetHeight:0)+20;pin.style.setProperty('--pbtop',top+'px');
-  const H=still.matches||(D.mobile&&innerWidth<=640)?innerHeight:pin.clientHeight,room=H-top-16-cap.offsetHeight-16-8;
+  const H=still.matches?innerHeight:pin.clientHeight,room=H-top-16-cap.offsetHeight-16-8;
   place();const ratio=tall?D.mobile.ratio:D.ratio;
   const w=Math.max(260,Math.min(1100,innerWidth-32,room*ratio));mat.style.width=w+'px';mat.style.height=w/ratio+'px'}
 let cur=0,raf=0,step=-1;
+const GEND=2.8;  // phones: groups start 1 s apart and take 0.8 s each
 function draw(p){
+  if(tall){const T=still.matches?GEND:p*GEND;
+    groups.forEach((g,i)=>{const k=Math.min(1,Math.max(0,(T-i)/.8));if(k===g.k)return;g.k=k;const e=1-Math.pow(1-k,3);
+      g.style.opacity=k;g.style.transform=k<1?`translateY(${((1-e)*3).toFixed(2)}%) scale(${(1+(1-e)*.04).toFixed(4)})`:'none';g.style.willChange=k>0&&k<1?'transform,opacity':'auto'});
+    const s=T<2?0:1;if(s!==step){step=s;cap.textContent=D.steps[s][0];const sp=document.createElement('span');sp.textContent=D.steps[s][1];cap.append(sp)}
+    return}
   const T=still.matches?END:p*END;
   its.forEach(it=>{const{o,f}=it,k=Math.min(1,Math.max(0,(T-o.t)/.7));
     if(k===it.k)return;it.k=k;const e=1-Math.pow(1-k,3);  // only touch items that changed
     f.style.visibility=k>0?'visible':'hidden';f.style.opacity=Math.min(1,k*3);f.style.transform=`rotate(${o.R??o.r}deg) scale(${(1+(1-e)*.12).toFixed(4)})`});
   const s=T<D.switch?0:1;if(s!==step){step=s;cap.textContent=D.steps[s][0];const sp=document.createElement('span');sp.textContent=D.steps[s][1];cap.append(sp)}}
-const free=()=>tall&&!still.matches;  // phones: not pinned, plays once by itself
 const target=()=>still.matches?1:Math.min(1,Math.max(0,-sec.getBoundingClientRect().top/(sec.offsetHeight-pin.offsetHeight)/.92));
-function tick(){const t=target(),d=t-cur;cur=Math.abs(d)<.0005?t:cur+d*.18;draw(cur);raf=cur!==t?requestAnimationFrame(tick):0}
-let played=false,t0=0;
-function play(ms){if(!t0)t0=ms;cur=Math.min(1,(ms-t0)/1000*1.25/END);draw(cur);if(cur<1)requestAnimationFrame(play)}
-const kick=()=>{if(!free()&&!raf)raf=requestAnimationFrame(tick)};
-new IntersectionObserver(e=>{const x=e[e.length-1];if(free()&&!played&&x.intersectionRatio>=.6){played=true;requestAnimationFrame(play)}},{threshold:[0,.6,1]}).observe(mat);
+let seen=0;
+function tick(){let t=target();if(tall){t=Math.max(t,seen);seen=t}  // phones: play once, hold
+  const d=t-cur;cur=Math.abs(d)<.0005?t:cur+d*.18;draw(cur);raf=cur!==t?requestAnimationFrame(tick):0}
+const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 let lastW=innerWidth;
-function mode(){sec.classList.toggle('free',free())}
+function mode(){sec.classList.toggle('short',!!tall&&!still.matches)}
 addEventListener('scroll',kick,{passive:true});
 // only re-lay out when the width changes: the phone's address bar sliding in and out changes the height, not the width
-addEventListener('resize',()=>{if(innerWidth===lastW&&tall)return;lastW=innerWidth;layout();mode();if(free()&&played){cur=1;draw(1)}kick()});
+addEventListener('resize',()=>{if(innerWidth===lastW&&tall)return;lastW=innerWidth;layout();mode();kick()});
 still.addEventListener('change',()=>{layout();mode();kick()});
 // images and the marker font load when the section is about two screens away
 const near=new IntersectionObserver(e=>{if(!e[e.length-1].isIntersecting)return;near.disconnect();
   loaded=true;mat.style.backgroundImage=`url("${DIR+(tall?D.mobile.board:D.board)}")`;sec.querySelectorAll('img[data-src]').forEach(m=>{m.src=m.dataset.src;m.removeAttribute('data-src')});
   try{const ff=new FontFace('PB Marker',`url("${DIR+D.font}")`);ff.load().then(x=>document.fonts.add(x)).catch(()=>{})}catch(e){}},{rootMargin:'200% 0px'});near.observe(sec);
-layout();mode();cur=free()?0:target();draw(cur);document.fonts?.ready.then(()=>{layout();if(!free())kick()});
+layout();mode();cur=target();draw(cur);document.fonts?.ready.then(()=>{layout();kick()});
 }}
 """

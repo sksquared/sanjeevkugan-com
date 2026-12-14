@@ -33,13 +33,13 @@ planboard: we-are-the-city.planboard.json
 
 ## Process
 ### Pre-production
-Caroline built the skeleton of the storyboard: 13 frames, each mapped to a line of Michelle's voiceover. I developed it into a shot-by-shot plan and a film plan that grouped every exterior into three neighbourhood clusters, each shot in one 7–10 am window, with interiors in the afternoons. We scouted the exteriors on Google Maps, not in person. The interiors had to be visited and approved, which took time: some came through, and for the rest we improvised. Tools: Miro, Google Maps.
+I turned the storyboard into a shooting plan. Caroline built its skeleton, 13 frames, each mapped to a line of Michelle's voiceover; I developed it into a shot-by-shot plan and a film plan that grouped every exterior into three neighbourhood clusters, each shot in one 7–10 am window, with interiors in the afternoons. We scouted the exteriors on Google Maps, not in person. The interiors had to be visited and approved, which took time: some came through, and for the rest we improvised. Tools: Miro, Google Maps.
 
 ### Production
-I directed and shot it on one lens. With no in-person scouting, we shot to the shot list and fit in extra ideas whenever a moment opened up: transit, Church Street, the Chrysalis Theatre stage, the CUI Urban Water Lab, the library. When our basketball talent fell through, assistant coach Moustapha Youssouf helped me cast Kevin Toth, the team's star player. That gave the film its climax: a match cut from Kevin on camera to his winning shot in last year's championship. Tools: Sony a7 IV, Sony FE 24–70mm f/2.8 GM II.
+I directed and shot it on one lens. With no in-person scouting, I shot to the shot list and fit in extra ideas whenever a moment opened up: transit, Church Street, the Chrysalis Theatre stage, the CUI Urban Water Lab, the library. When our basketball talent fell through, I cast Kevin Toth, the team's star player, with help from assistant coach Moustapha Youssouf. That gave the film its climax: a match cut from Kevin on camera to his winning shot in last year's championship. Tools: Sony a7 IV, Sony FE 24–70mm f/2.8 GM II.
 
 ### Post-production
-I edited, graded and mixed it, with the edit following the voiceover and music picked from a three-track shortlist. When we were asked to change the audio, we kept the sound design, because it was built around the script and the voiceover. Caroline and I then co-led two :30 cutdowns for Open House. Tools: DaVinci Resolve.
+I edited, graded and mixed it, with the edit following the voiceover and music picked from a three-track shortlist. When we were asked to change the audio, we kept the sound design, because it was built around the script and the voiceover. I then co-led two :30 cutdowns for Open House with Caroline. Tools: DaVinci Resolve.
 
 ## Impact
 image: 05.jpg
