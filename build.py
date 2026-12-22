@@ -19,9 +19,10 @@ SITE = {
     "making": "Creative direction, brand systems and storytelling.",
     "intro": "I direct campaigns and build creative systems at my studio **sksquared inc.** and in marketing at **Toronto Metropolitan University**, while building **Recess Community**.",
     "about": "I run [sksquared](https://sksquared.ca), the studio I started in 2010 and incorporated in 2018, and I direct campaigns in marketing at [Toronto Metropolitan University](https://www.tmu.ca). At TMU I directed, shot and cut We are the city, the film that opened the fall 2026 admissions cycle: 28.6K Instagram views in its first 20 days, 88% of them from people who didn't follow us. On client work, an engineering firm asked for a website facelift; I made the case for one brand across its UK and US businesses instead, and took it to a full Figma build. Clients range from Google to industrial engineering firms. Since 2019 I've also co-organized [Recess Community](https://www.instagram.com/recess.community/), a Toronto artist collective that runs workshops, pop-ups and an annual market.",
-    "lead": [("I make the call", "When a plan breaks, I find the better idea inside the constraint. On a campaign film, I rebuilt the story when the cast couldn't be filmed together."),
-             ("I direct other creatives", "I hire, brief, onboard and review student content creators each term, and I lead the design portion of client meetings on studio work."),
-             ("I build the system under the work", "Shared drives, naming rules, booking flows and project frameworks, so a small team can run work at scale without burning out.")],
+    # 2026-12-21: reworded to sound more collaborative
+    "lead": [("I move the work forward", "When a plan breaks, I work with the team to find the better idea inside the constraint. On a campaign film where the cast couldn't be filmed together, I reworked the story around separate shoot days."),
+             ("I help other creatives grow", "Each term I help hire our student content creators, then mentor them: we build on their strengths, name the gaps, and talk through how to get there. I guide them through design sprints, with feedback along the way. On studio work, I lead the design conversations with clients."),
+             ("I build systems people can share", "Shared drives, naming rules, booking flows and project frameworks, shaped by the people who use them, so a small team can run work at scale without burning out.")],
     "based": "Toronto",
     "now": "sksquared inc. · Marketing at Toronto Metropolitan University · Recess Community",
     "since": "2010",
@@ -44,7 +45,7 @@ SITE = {
     ],
     # Education (LinkedIn PDF, 2026-12-08)
     "education": [("Certificate, User Experience Design", "BrainStation", "2019"), ("Bachelor of Commerce, Business Technology Management", "Toronto Metropolitan University", "2015"), ("Diploma, Computer Systems and Networks Technology (Co-op)", "Centennial College", "2008")],
-    "status": "Open to creative lead roles in Toronto.",
+    "status": "Open to art direction and creative lead roles, Toronto or remote.",
     "recognition": [("2025 · Circle of Excellence Gold (Video)", "https://www.case.org/awards/circle-excellence/2025/estellas-tmu-breakthrough"), ("2017 · 150 Stories", "https://arts.lgontario.ca/canada150/"), ("2015 · SSHRC Top 25", "https://www.youtube.com/watch?v=6nmKfiIToi8&list=PLww1dvjSoO4OUlyHJtogMTDsOCi-G4iq-&index=25"), ("2014 · blogTO, 15 urban explorers from Toronto to follow on Instagram", "https://www.blogto.com/city/2014/08/15_urban_explorers_from_toronto_to_follow_on_instagram/"), ("2014 · TamilCulture, Meet a Tamil urban explorer", "https://tamilculture.com/meet-a-tamil-urban-explorer"), "2011 · Slaight Business Plan Competition, $25K"],
 }
 # Display name of the client in captions (works.csv keeps the org of record)
